@@ -766,6 +766,39 @@
     </div>
   </div>
 
+  <!-- ==================== 모달 7: 메시지 크게 보기(상세) 모달 ==================== -->
+  <div id="messageDetailModal" onclick="if(event.target===this) closeMessageDetailModal()" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl border-2 border-baby-300 shadow-2xl max-w-2xl w-full p-6 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-baby-100">
+        <div class="space-y-1.5 min-w-0">
+          <div id="msgDetailBadges" class="flex items-center gap-1.5 flex-wrap"></div>
+          <h3 id="msgDetailTitle" class="font-cute text-xl sm:text-2xl text-baby-700 leading-snug break-words"></h3>
+          <p id="msgDetailMeta" class="text-xs text-baby-500 font-semibold"></p>
+        </div>
+        <button onclick="closeMessageDetailModal()" title="닫기 (ESC)" class="text-gray-400 hover:text-baby-600 text-2xl font-bold leading-none px-1 shrink-0">✕</button>
+      </div>
+
+      <div id="msgDetailContent" class="my-4 p-4 sm:p-5 bg-baby-50/60 border border-baby-200 rounded-2xl text-sm sm:text-base text-gray-800 whitespace-pre-wrap leading-relaxed overflow-y-auto flex-1 min-h-[180px]"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-baby-100">
+        <button id="msgDetailCopyBtn"
+          class="flex-1 sm:flex-none bg-baby-500 hover:bg-baby-600 active:scale-95 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl shadow-2xs transition flex items-center justify-center gap-1.5">
+          <span>📋</span> 본문 전체 복사
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="msgDetailEditBtn"
+            class="bg-white hover:bg-baby-100 text-baby-700 border border-baby-200 font-bold text-xs sm:text-sm py-2.5 px-3.5 rounded-xl transition">
+            수정
+          </button>
+          <button onclick="closeMessageDetailModal()"
+            class="bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition">
+            닫기 (ESC)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 토스트 알림 배너 ==================== -->
   <div id="toastBanner"
     class="fixed bottom-5 right-5 z-50 hidden bg-baby-600 text-white px-4 py-3 rounded-2xl shadow-lg font-bold text-sm items-center gap-2 transition-all">
@@ -1745,8 +1778,9 @@
           : '';
 
         return `
-          <div class="flex flex-col justify-between bg-baby-50/40 rounded-3xl border-2 ${
-            isReceived ? 'border-purple-200' : 'border-baby-200'
+          <div onclick="openMessageDetailModal('${msg.id}')" title="클릭하면 메시지를 크게 볼 수 있어요"
+            class="cursor-pointer flex flex-col justify-between bg-baby-50/40 rounded-3xl border-2 ${
+            isReceived ? 'border-purple-200 hover:border-purple-400' : 'border-baby-200 hover:border-baby-400'
           } p-4 shadow-2xs hover:shadow-soft transition">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
@@ -1766,7 +1800,7 @@
               <div class="bg-white rounded-2xl p-3 border border-baby-100 text-xs sm:text-sm text-gray-700 whitespace-pre-wrap max-h-40 overflow-y-auto mb-3 leading-relaxed">${escapeHtml(msg.content)}</div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-baby-100">
+            <div onclick="event.stopPropagation()" class="flex items-center justify-between gap-2 pt-2 border-t border-baby-100">
               <button onclick="copyMessageContent('${msg.id}')"
                 class="flex-1 bg-baby-500 hover:bg-baby-600 active:scale-95 text-white font-bold text-xs py-2 px-3 rounded-xl shadow-2xs transition flex items-center justify-center gap-1">
                 <span>📋</span> 본문 전체 복사
@@ -1869,6 +1903,67 @@
       if (!msg) return;
       copyTextToClipboard(msg.content, '메시지 본문이 클립보드에 복사되었어요! 💕');
     }
+
+
+    function openMessageDetailModal(id) {
+      const msg = appState.messages.find(m => m.id === id);
+      if (!msg) return;
+
+      const isReceived = msg.type === 'received';
+      const typeBadge = isReceived
+        ? `<span class="bg-purple-100 text-purple-700 text-xs font-bold px-2.5 py-1 rounded-full">📥 받은 메시지</span>`
+        : `<span class="bg-baby-100 text-baby-700 text-xs font-bold px-2.5 py-1 rounded-full">📤 보낸 메시지</span>`;
+      const deadlineBadge = msg.deadline
+        ? `<span class="bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-full">🔥 마감 ${msg.deadline}</span>`
+        : '';
+
+      document.getElementById('msgDetailBadges').innerHTML = `${typeBadge}${deadlineBadge}`;
+      document.getElementById('msgDetailTitle').textContent = msg.title;
+
+      const metaParts = [];
+      if (msg.createdAt) metaParts.push(`저장일: ${msg.createdAt}`);
+      if (msg.tag) metaParts.push(msg.tag);
+      document.getElementById('msgDetailMeta').textContent = metaParts.join('  ·  ');
+
+      document.getElementById('msgDetailContent').textContent = msg.content;
+
+      document.getElementById('msgDetailCopyBtn').onclick = () => copyMessageContent(msg.id);
+      document.getElementById('msgDetailEditBtn').onclick = () => {
+        closeMessageDetailModal();
+        openMessageModal(msg.id);
+      };
+
+      const modal = document.getElementById('messageDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMessageDetailModal() {
+      const modal = document.getElementById('messageDetailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ESC 키로 열려 있는 모달 닫기
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const modalCloseMap = [
+        ['messageDetailModal', closeMessageDetailModal],
+        ['dateEventModal', closeDateModal],
+        ['quickDdayModal', closeQuickDdayModal],
+        ['messageModal', closeMessageModal],
+        ['syncModal', closeSyncModal],
+        ['backupModal', closeBackupModal],
+        ['alarmPopupModal', closeAlarmPopup]
+      ];
+      for (const [id, closeFn] of modalCloseMap) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          closeFn();
+          break;
+        }
+      }
+    });
 
     // 13. 📝 메모장 (TXT 다운로드 & 업로드 & 자동 저장)
     function renderNotepadList() {
