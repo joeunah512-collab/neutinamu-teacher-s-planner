@@ -377,7 +377,7 @@
             class="w-full sticky-note-paper border border-baby-200 rounded-2xl p-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-baby-300 resize-y"></textarea>
 
           <div class="flex items-center justify-between gap-2 mt-2">
-            <span id="noteSavedIndicator" class="text-[11px] text-baby-400">자동 저장 완료 ✓</span>
+            <span id="noteSavedIndicator" class="text-[11px] text-baby-400">저장 준비 완료 ✓</span>
             <button onclick="saveToStickyCollection()"
               class="bg-baby-500 hover:bg-baby-600 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1">
               <span>📌</span> 모음에 저장
@@ -532,7 +532,7 @@
               class="w-full flex-1 bg-white border border-baby-200 rounded-2xl p-4 text-sm sm:text-base text-gray-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-baby-300 resize-y"></textarea>
 
             <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 text-xs text-baby-500">
-              <span id="notepadStatusIndicator">자동 저장 완료 ✓</span>
+              <span id="notepadStatusIndicator">저장 준비 완료 ✓</span>
               <span id="notepadCharCount">0자</span>
             </div>
           </div>
@@ -851,6 +851,7 @@
     let syncConfig = { ...DEFAULT_SYNC_CONFIG };
     let syncPollTimer = null;
     let isApplyingRemoteUpdate = false;
+    let lastLocalEditTime = 0;
 
     // 1. 초기화
     window.addEventListener('DOMContentLoaded', () => {
@@ -877,6 +878,24 @@
     function getNowStamp() {
       const now = new Date();
       return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function markLocalEditing() {
+      lastLocalEditTime = Date.now();
+    }
+
+    function isUserActivelyEditing() {
+      const activeEl = document.activeElement;
+      const editingIds = ['quickStickyNote', 'notepadTitleInput', 'notepadContentInput'];
+      if (activeEl && editingIds.includes(activeEl.id)) return true;
+      return (Date.now() - lastLocalEditTime) < 6000;
+    }
+
+    function updateSaveIndicators(text) {
+      const ind1 = document.getElementById('noteSavedIndicator');
+      const ind2 = document.getElementById('notepadStatusIndicator');
+      if (ind1) ind1.textContent = text;
+      if (ind2) ind2.textContent = text;
     }
 
     // 2. 로컬 상태 불러오기 & 저장
@@ -944,8 +963,12 @@
       } catch (e) {
         console.error('로컬 저장 오류:', e);
       }
-      if (pushToCloud && !isApplyingRemoteUpdate && syncConfig.url && syncConfig.room) {
-        pushStateToFirebase();
+      if (pushToCloud && !isApplyingRemoteUpdate) {
+        if (syncConfig.url && syncConfig.room) {
+          pushStateToFirebase();
+        } else {
+          updateSaveIndicators('로컬 저장 완료 ✓');
+        }
       }
     }
 
@@ -1237,11 +1260,10 @@
 
     // 7. 포스트잇 & 포스트잇 모음
     function saveQuickNote() {
+      markLocalEditing();
       appState.quickNote = document.getElementById('quickStickyNote').value;
-      const ind = document.getElementById('noteSavedIndicator');
-      ind.textContent = '저장 중...';
+      updateSaveIndicators('저장 중...');
       saveState();
-      setTimeout(() => { ind.textContent = '자동 저장 완료 ✓'; }, 300);
     }
 
     function insertTimestampToNote() {
@@ -2076,11 +2098,10 @@
         current.updatedAt = getNowStamp();
       }
 
-      const statusEl = document.getElementById('notepadStatusIndicator');
-      statusEl.textContent = '저장 중...';
+      markLocalEditing();
+      updateSaveIndicators('저장 중...');
       saveState();
       renderNotepadList();
-      setTimeout(() => { statusEl.textContent = '자동 저장 완료 ✓'; }, 300);
     }
 
     function downloadCurrentNotepadTxt() {
@@ -2223,22 +2244,46 @@
       return `${syncConfig.url}/planners/${syncConfig.room}.json`;
     }
 
+    function hasMeaningfulData(stateObj) {
+      if (!stateObj || typeof stateObj !== 'object') return false;
+      const hasQuickNote = Boolean((stateObj.quickNote || '').trim());
+      const hasSticky = Array.isArray(stateObj.stickyNotes) && stateObj.stickyNotes.length > 0;
+      const hasEvents = Array.isArray(stateObj.events) && stateObj.events.length > 0;
+      const hasMessages = Array.isArray(stateObj.messages) && stateObj.messages.some(m => m.id !== 'sample_m1' && m.id !== 'sample_m2');
+      const hasNotepad = Array.isArray(stateObj.notepadItems) && stateObj.notepadItems.some(n => n.id !== 'np_welcome' || (n.content && !n.content.startsWith('여기에 회의 내용이나')));
+      const hasGoals = Array.isArray(stateObj.workGoals) && stateObj.workGoals.some(g => g.id !== 'g1' && g.id !== 'g2');
+      return hasQuickNote || hasSticky || hasEvents || hasMessages || hasNotepad || hasGoals;
+    }
+
     async function pushStateToFirebase() {
-      if (!syncConfig.url || !syncConfig.room) return;
+      if (!syncConfig.url || !syncConfig.room) {
+        updateSaveIndicators('로컬 저장 완료 ✓');
+        return;
+      }
       try {
         const res = await fetch(getFirebaseEndpoint(), {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(appState)
         });
-        if (res.ok) updateSyncStatusUI(true);
+        if (res.ok) {
+          updateSyncStatusUI(true);
+          updateSaveIndicators('서버 저장 완료 ✓');
+        } else {
+          updateSyncStatusUI(false);
+          updateSaveIndicators('로컬 저장됨 (서버 응답 오류)');
+        }
       } catch (e) {
         console.warn('클라우드 푸시 실패:', e);
+        updateSyncStatusUI(false);
+        updateSaveIndicators('로컬 저장됨 (오프라인)');
       }
     }
 
     async function pullStateFromFirebase(isInitial = false) {
       if (!syncConfig.url || !syncConfig.room) return;
+      if (!isInitial && isUserActivelyEditing()) return;
+
       try {
         const res = await fetch(getFirebaseEndpoint());
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -2246,24 +2291,55 @@
         updateSyncStatusUI(true);
 
         if (!remoteData) {
-          await pushStateToFirebase();
-          if (isInitial) showToast('클라우드 연결 완료! 현재 수첩 데이터를 업로드했습니다 ☁️', '☁️');
+          if (hasMeaningfulData(appState)) {
+            await pushStateToFirebase();
+            if (isInitial) showToast('클라우드 연결 완료! 현재 수첩 데이터를 업로드했습니다 ☁️', '☁️');
+          } else if (isInitial) {
+            updateSaveIndicators('클라우드 연결됨 ✓');
+            showToast('클라우드에 연결되었습니다 ☁️', '☁️');
+          }
+          return;
+        }
+
+        const remoteHasData = hasMeaningfulData(remoteData);
+        const localHasData = hasMeaningfulData(appState);
+
+        if (isInitial) {
+          if (remoteHasData || !localHasData) {
+            isApplyingRemoteUpdate = true;
+            appState = { ...appState, ...remoteData };
+            if (!Array.isArray(appState.notepadItems)) appState.notepadItems = [];
+            if (!Array.isArray(appState.workGoals)) appState.workGoals = [];
+            if (!Array.isArray(appState.stickyNotes)) appState.stickyNotes = [];
+            if (appState.notepadItems.length > 0 && !appState.notepadItems.some(n => n.id === activeNotepadId)) {
+              activeNotepadId = appState.notepadItems[0].id;
+            }
+            saveState(false);
+            renderAll();
+            isApplyingRemoteUpdate = false;
+            updateSaveIndicators('서버 데이터 불러옴 ✓');
+            showToast('클라우드에서 저장된 수첩 데이터를 불러왔어요! ☁️', '☁️');
+          } else {
+            await pushStateToFirebase();
+            showToast('현재 수첩 데이터를 클라우드에 반영했습니다! ☁️', '☁️');
+          }
           return;
         }
 
         if (remoteData.lastUpdated && remoteData.lastUpdated > (appState.lastUpdated || 0)) {
+          if (!remoteHasData && localHasData) return;
           isApplyingRemoteUpdate = true;
           appState = { ...appState, ...remoteData };
           if (!Array.isArray(appState.notepadItems)) appState.notepadItems = [];
           if (!Array.isArray(appState.workGoals)) appState.workGoals = [];
           if (!Array.isArray(appState.stickyNotes)) appState.stickyNotes = [];
+          if (appState.notepadItems.length > 0 && !appState.notepadItems.some(n => n.id === activeNotepadId)) {
+            activeNotepadId = appState.notepadItems[0].id;
+          }
           saveState(false);
           renderAll();
           isApplyingRemoteUpdate = false;
-          if (isInitial) showToast('클라우드에서 최신 수첩 데이터를 불러왔어요! ☁️', '☁️');
-        } else if (isInitial) {
-          await pushStateToFirebase();
-          showToast('실시간 동기화가 연결되었습니다! ☁️', '☁️');
+          updateSaveIndicators('서버 동기화 완료 ✓');
         }
       } catch (e) {
         updateSyncStatusUI(false);
