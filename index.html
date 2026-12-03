@@ -156,7 +156,7 @@
         <button onclick="openSyncModal()"
           class="flex items-center gap-1.5 bg-white hover:bg-baby-50 text-baby-700 border border-baby-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-2xs transition">
           <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span id="syncStatusText">로컬 저장 중</span>
+          <span id="syncStatusText">클라우드 연결 중...</span>
         </button>
 
         <button onclick="openBackupModal()"
@@ -711,20 +711,19 @@
 
       <div class="bg-baby-50 rounded-2xl p-3.5 border border-baby-200 text-xs text-baby-800 space-y-1.5 mb-4">
         <p class="font-bold text-sm text-baby-700">💡 학교 PC ↔ 집 노트북 ↔ 아이패드 실시간 연동</p>
-        <p>1. 구글 계정으로 <strong>Firebase 콘솔</strong> 접속 → 프로젝트 만들기 → <strong>Realtime Database</strong> 생성 (테스트 모드로 시작).</p>
-        <p>2. 생성된 데이터베이스 상단 주소(예: <code class="bg-white px-1 rounded">https://my-note-default-rtdb.firebaseio.com</code>)를 아래에 붙여넣으세요.</p>
-        <p>3. 나만의 비밀 방 코드(예: <code class="bg-white px-1 rounded">euna-library-2026</code>)를 동일하게 입력하면 모든 기기가 실시간으로 동기화됩니다!</p>
+        <p>1. 느티나무 교무수첩 전용 Firebase 서버 주소와 동기화 코드가 기본 연결되어 있습니다.</p>
+        <p>2. 다른 기기에서도 이 파일을 열면 동일한 서버에 자동으로 연결되어 실시간 동기화됩니다.</p>
       </div>
 
       <form onsubmit="saveSyncConfig(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-baby-700 mb-1">Firebase Realtime Database URL</label>
-          <input type="url" id="firebaseUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com"
+          <input type="url" id="firebaseUrlInput" placeholder="https://neutinamu-teacher-s-planner-default-rtdb.firebaseio.com"
             class="w-full bg-baby-50 border border-baby-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-baby-400" />
         </div>
         <div>
           <label class="block text-xs font-bold text-baby-700 mb-1">나만의 비밀 동기화 코드 (영문/숫자)</label>
-          <input type="text" id="firebaseRoomInput" placeholder="예: neutinamu-euna-secret"
+          <input type="text" id="firebaseRoomInput" placeholder="euna-neutinamu-2026"
             class="w-full bg-baby-50 border border-baby-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-baby-400" />
         </div>
 
@@ -811,6 +810,10 @@
     const STORAGE_KEY = 'neutinamu_rabbit_planner_v1';
     const SYNC_CONFIG_KEY = 'neutinamu_rabbit_sync_config_v1';
     const BASE_PAGE_TITLE = '🐰 느티나무 도서관 교무수첩';
+    const DEFAULT_SYNC_CONFIG = {
+      url: 'https://neutinamu-teacher-s-planner-default-rtdb.firebaseio.com',
+      room: 'euna-neutinamu-2026'
+    };
 
     // 매일 자정에 자동 복원 및 체크 해제되는 4대 기본 퇴근 항목
     const CORE_CHECKLIST_DEFAULTS = [
@@ -845,7 +848,7 @@
     let currentCalYear = new Date().getFullYear();
     let currentCalMonth = new Date().getMonth();
     let currentMsgFilter = 'all';
-    let syncConfig = { url: '', room: '' };
+    let syncConfig = { ...DEFAULT_SYNC_CONFIG };
     let syncPollTimer = null;
     let isApplyingRemoteUpdate = false;
 
@@ -859,7 +862,7 @@
       renderAll();
 
       if (syncConfig.url && syncConfig.room) {
-        startCloudSync();
+        startCloudSync(true);
       }
     });
 
@@ -2149,8 +2152,19 @@
     function loadSyncConfig() {
       try {
         const raw = localStorage.getItem(SYNC_CONFIG_KEY);
-        if (raw) syncConfig = JSON.parse(raw);
-      } catch (e) {}
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          syncConfig = {
+            url: parsed.url || DEFAULT_SYNC_CONFIG.url,
+            room: parsed.room || DEFAULT_SYNC_CONFIG.room
+          };
+        } else {
+          syncConfig = { ...DEFAULT_SYNC_CONFIG };
+          localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+        }
+      } catch (e) {
+        syncConfig = { ...DEFAULT_SYNC_CONFIG };
+      }
       updateSyncStatusUI(false);
     }
 
@@ -2167,8 +2181,8 @@
     }
 
     function openSyncModal() {
-      document.getElementById('firebaseUrlInput').value = syncConfig.url || '';
-      document.getElementById('firebaseRoomInput').value = syncConfig.room || '';
+      document.getElementById('firebaseUrlInput').value = syncConfig.url || DEFAULT_SYNC_CONFIG.url;
+      document.getElementById('firebaseRoomInput').value = syncConfig.room || DEFAULT_SYNC_CONFIG.room;
       const modal = document.getElementById('syncModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
