@@ -109,7 +109,7 @@
   <!-- ==================== 상단 헤더 ==================== -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-baby-200 shadow-soft">
     <div class="max-w-[1480px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      
+
       <!-- 좌측 타이틀 & 실시간 시계 -->
       <div class="flex items-center gap-3 flex-wrap">
         <div class="flex items-center gap-2.5 bg-baby-50 px-3.5 py-1.5 rounded-2xl border border-baby-200">
@@ -119,7 +119,7 @@
               느티나무 도서관 교무수첩
             </h1>
             <p id="todayDateDisplay" class="text-xs text-baby-500 font-semibold mt-0.5">
-              2026년 12월 1일 (화)
+              2026년 12월 4일 (금)
             </p>
           </div>
         </div>
@@ -133,7 +133,7 @@
         </div>
       </div>
 
-      <!-- 중앙 메인 뷰 전환 탭 (순서: 오늘의 수첩 -> 메시지 보관함 -> 메모장) -->
+      <!-- 중앙 메인 뷰 전환 탭 (3개 탭 고정: 오늘의 수첩 -> 메시지 보관함 -> 메모장) -->
       <nav class="flex items-center bg-baby-100 p-1 rounded-2xl border border-baby-200 overflow-x-auto max-w-full">
         <button id="tabBtnDiary" onclick="switchMainTab('diary')"
           class="px-3.5 sm:px-4 py-2 rounded-xl font-cute text-sm sm:text-base transition-all bg-baby-500 text-white shadow-sm flex items-center gap-1.5 whitespace-nowrap">
@@ -151,18 +151,33 @@
         </button>
       </nav>
 
-      <!-- 우측 동기화 & 백업 유틸리티 -->
+      <!-- 우측 기기 역할 & 저장·백업 버튼 -->
       <div class="flex items-center gap-2">
-        <button onclick="openSyncModal()"
-          class="flex items-center gap-1.5 bg-white hover:bg-baby-50 text-baby-700 border border-baby-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-2xs transition">
+        <button id="deviceRoleBtn" onclick="openSettingsModal()"
+          class="flex items-center gap-1.5 bg-white hover:bg-baby-50 text-baby-700 border border-baby-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-2xs transition"
+          title="클릭하여 기기 역할, 읽기 전용 주소 복사, 스냅샷·일자별 백업 열기">
           <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span id="syncStatusText">클라우드 연결 중...</span>
+          <span id="deviceRoleText">💻 메인(노트북)</span>
         </button>
 
-        <button onclick="openBackupModal()"
-          class="flex items-center gap-1 bg-baby-100 hover:bg-baby-200 text-baby-700 border border-baby-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
-          title="전체 데이터 JSON 백업 및 복원">
-          <span>💾</span> <span class="hidden sm:inline">백업/복원</span>
+        <button onclick="manualSaveAndBackup()"
+          class="flex items-center gap-1.5 bg-gradient-to-r from-baby-400 to-baby-500 hover:from-baby-500 hover:to-baby-600 active:scale-95 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-xs transition"
+          title="현재 수첩 내용을 즉시 저장하고 스냅샷 및 일자별 백업에 기록합니다">
+          <span>💾</span> <span>저장·백업</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 읽기 전용(집/아이패드) 모드 안내 배너 -->
+    <div id="viewerModeBanner" class="hidden bg-amber-50 border-t border-amber-200 px-4 py-2">
+      <div class="max-w-[1480px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+        <div class="flex items-center gap-2 font-semibold">
+          <span>👀</span>
+          <span>현재 <strong>읽기 전용(집/모바일 열람) 모드</strong>입니다. 학교 노트북 원본 보호를 위해 서버 자동 업로드가 잠겨 있습니다.</span>
+        </div>
+        <button onclick="switchDeviceRole('master')"
+          class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-1 rounded-lg transition">
+          수정·업로드 잠금 해제 (메인 전환)
         </button>
       </div>
     </div>
@@ -175,10 +190,10 @@
     <!-- [TAB 1] 📋 오늘의 수첩                                        -->
     <!-- ============================================================ -->
     <section id="viewDiary" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      
+
       <!-- 1열 (좌측 3칸): 퇴근 알람 & 체크 + 업무 목표 -->
       <div class="lg:col-span-3 flex flex-col gap-5">
-        
+
         <!-- 카드 1: 퇴근 10분 전 알람 & 필수 체크 -->
         <div class="bg-white rounded-3xl border-2 border-baby-200 shadow-cute p-5">
           <div class="flex items-center justify-between mb-3">
@@ -206,7 +221,7 @@
               </button>
             </div>
             <p class="text-[11px] text-baby-500 mt-2">
-              * 매일 자정이 지나면 기본 4가지 체크가 자동 복원·초기화됩니다.
+              * 매일 자정이 지나면 아래 4가지 퇴근 체크만 초기화됩니다. (메모·일정은 안전하게 유지됩니다)
             </p>
           </div>
 
@@ -332,7 +347,7 @@
 
       <!-- 3열 (우측 3칸): 제출 기한 D-Day 보드 + 포스트잇 & 포스트잇 모음 -->
       <div class="lg:col-span-3 flex flex-col gap-5">
-        
+
         <!-- 카드 1: 제출 기한 D-Day 보드 -->
         <div class="bg-white rounded-3xl border-2 border-baby-200 shadow-cute p-5">
           <div class="flex items-center justify-between mb-3">
@@ -409,7 +424,7 @@
     <!-- ============================================================ -->
     <section id="viewMessages" class="hidden">
       <div class="bg-white rounded-3xl border-2 border-baby-200 shadow-cute p-5 sm:p-6">
-        
+
         <!-- 상단 타이틀 & 새 메시지 등록 버튼 -->
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-baby-100">
           <div>
@@ -463,7 +478,7 @@
     <!-- ============================================================ -->
     <section id="viewNotepad" class="hidden">
       <div class="bg-white rounded-3xl border-2 border-baby-200 shadow-cute p-5 sm:p-6">
-        
+
         <!-- 메모장 헤더 -->
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-baby-100">
           <div>
@@ -489,7 +504,7 @@
 
         <!-- 2단 분할 레이아웃: 좌측 목록 / 우측 에디터 -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5">
-          
+
           <!-- 좌측 4칸: 저장된 메모 목록 & 검색 -->
           <div class="lg:col-span-4 flex flex-col gap-3 bg-baby-50/70 p-4 rounded-3xl border border-baby-200">
             <div class="relative">
@@ -573,7 +588,7 @@
     <div class="bg-white rounded-3xl border-2 border-baby-300 shadow-2xl max-w-md w-full p-6">
       <div class="flex items-center justify-between pb-3 border-b border-baby-100">
         <h3 id="dateModalTitle" class="font-cute text-xl text-baby-600">
-          📅 2026년 12월 1일 일정
+          📅 2026년 12월 4일 일정
         </h3>
         <button onclick="closeDateModal()" class="text-gray-400 hover:text-baby-600 text-xl font-bold">✕</button>
       </div>
@@ -701,71 +716,7 @@
     </div>
   </div>
 
-  <!-- ==================== 모달 5: 실시간 클라우드 동기화 설정 모달 ==================== -->
-  <div id="syncModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl border-2 border-baby-300 shadow-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-baby-100 mb-4">
-        <h3 class="font-cute text-xl text-baby-600">☁️ 실시간 기기 간 동기화 설정</h3>
-        <button onclick="closeSyncModal()" class="text-gray-400 hover:text-baby-600 text-xl font-bold">✕</button>
-      </div>
-
-      <div class="bg-baby-50 rounded-2xl p-3.5 border border-baby-200 text-xs text-baby-800 space-y-1.5 mb-4">
-        <p class="font-bold text-sm text-baby-700">💡 학교 PC ↔ 집 노트북 ↔ 아이패드 실시간 연동</p>
-        <p>1. 느티나무 교무수첩 전용 Firebase 서버 주소와 동기화 코드가 기본 연결되어 있습니다.</p>
-        <p>2. 다른 기기에서도 이 파일을 열면 동일한 서버에 자동으로 연결되어 실시간 동기화됩니다.</p>
-      </div>
-
-      <form onsubmit="saveSyncConfig(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-baby-700 mb-1">Firebase Realtime Database URL</label>
-          <input type="url" id="firebaseUrlInput" placeholder="https://neutinamu-teacher-s-planner-default-rtdb.firebaseio.com"
-            class="w-full bg-baby-50 border border-baby-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-baby-400" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-baby-700 mb-1">나만의 비밀 동기화 코드 (영문/숫자)</label>
-          <input type="text" id="firebaseRoomInput" placeholder="euna-neutinamu-2026"
-            class="w-full bg-baby-50 border border-baby-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-baby-400" />
-        </div>
-
-        <div class="flex flex-wrap gap-2 pt-2">
-          <button type="button" onclick="disconnectSync()"
-            class="bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold px-3.5 py-2.5 rounded-xl text-xs transition">
-            연동 해제 (로컬만 사용)
-          </button>
-          <button type="submit"
-            class="flex-1 bg-baby-500 hover:bg-baby-600 text-white font-cute text-base py-2.5 rounded-xl shadow-sm transition">
-            연결 및 동기화 시작 ☁️
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== 모달 6: JSON 백업 / 복원 모달 ==================== -->
-  <div id="backupModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl border-2 border-baby-300 shadow-2xl max-w-md w-full p-6">
-      <div class="flex items-center justify-between pb-3 border-b border-baby-100 mb-4">
-        <h3 class="font-cute text-xl text-baby-600">💾 전체 데이터 백업 및 복원</h3>
-        <button onclick="closeBackupModal()" class="text-gray-400 hover:text-baby-600 text-xl font-bold">✕</button>
-      </div>
-      <p class="text-xs text-gray-600 mb-4 leading-relaxed">
-        수첩의 모든 일정, 업무 목표, D-Day, 메시지 보관함, 메모장을 파일(<code class="bg-baby-50 text-baby-600 px-1 rounded">.json</code>)로 내보내거나 불러올 수 있습니다.
-      </p>
-      <div class="space-y-3">
-        <button onclick="exportDataJson()"
-          class="w-full bg-baby-500 hover:bg-baby-600 text-white font-cute text-base py-3 rounded-2xl shadow-sm transition flex items-center justify-center gap-2">
-          <span>⬇️</span> 내 컴퓨터로 백업 파일 다운로드
-        </button>
-
-        <label class="w-full bg-baby-50 hover:bg-baby-100 text-baby-700 border-2 border-dashed border-baby-300 font-cute text-base py-3 rounded-2xl cursor-pointer transition flex items-center justify-center gap-2">
-          <span>⬆️</span> 백업 파일 불러오기 (복원)
-          <input type="file" accept=".json" onchange="importDataJson(event)" class="hidden" />
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 모달 7: 메시지 크게 보기(상세) 모달 ==================== -->
+  <!-- ==================== 모달 5: 메시지 크게 보기(상세) 모달 ==================== -->
   <div id="messageDetailModal" onclick="if(event.target===this) closeMessageDetailModal()" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl border-2 border-baby-300 shadow-2xl max-w-2xl w-full p-6 max-h-[90vh] flex flex-col">
       <div class="flex items-start justify-between gap-3 pb-3 border-b border-baby-100">
@@ -798,6 +749,205 @@
     </div>
   </div>
 
+  <!-- ==================== 모달 6: 기기 설정 & 읽기 전용 주소 & 스냅샷·일자별 백업 모달 ==================== -->
+  <div id="settingsModal" onclick="if(event.target===this) closeSettingsModal()" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-3 sm:p-5">
+    <div class="bg-baby-50 rounded-3xl border-2 border-baby-300 shadow-2xl max-w-6xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+
+      <!-- 모달 헤더 -->
+      <div class="bg-white px-5 py-4 border-b border-baby-200 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 class="font-cute text-xl sm:text-2xl text-baby-600 flex items-center gap-2">
+            <span>⚙️</span> 기기 역할 · 읽기 전용 주소 · 안전 백업소
+          </h2>
+          <p class="text-xs text-baby-600 mt-0.5">
+            빈 화면 덮어쓰기 차단 장치가 작동 중입니다. 집이나 아이패드에서는 아래 <strong>읽기 전용 주소</strong>로 접속하세요.
+          </p>
+        </div>
+        <button onclick="closeSettingsModal()" title="닫기 (ESC)"
+          class="w-9 h-9 rounded-full bg-baby-50 hover:bg-baby-100 text-baby-700 font-bold text-lg flex items-center justify-center transition shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- 모달 본문 -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+          <!-- 섹션 A & B (좌측 4칸): 기기 역할, 읽기 전용 주소 복사, 클라우드 설정 -->
+          <div class="lg:col-span-4 bg-white rounded-3xl border-2 border-baby-200 shadow-soft p-4 sm:p-5 space-y-4">
+            <h3 class="font-cute text-lg text-baby-600 flex items-center gap-1.5">
+              <span>💻</span> 기기 역할 & 읽기 전용 주소
+            </h3>
+
+            <!-- 기기 역할 선택 버튼 -->
+            <div class="bg-baby-50 p-3 rounded-2xl border border-baby-200 space-y-2">
+              <span class="text-xs font-bold text-baby-700 block">현재 이 기기의 역할 선택</span>
+              <div class="grid grid-cols-1 gap-2">
+                <button type="button" id="roleBtnMaster" onclick="switchDeviceRole('master')"
+                  class="text-left p-2.5 rounded-2xl border-2 border-baby-500 bg-white transition">
+                  <div class="font-bold text-xs sm:text-sm text-baby-800">💻 메인 기기 (노트북 · 수정 및 서버 업로드)</div>
+                  <p class="text-[11px] text-gray-500 mt-0.5">로컬에 최우선 저장하고, 데이터가 비어 있지 않을 때만 서버에 안전 백업합니다.</p>
+                </button>
+                <button type="button" id="roleBtnViewer" onclick="switchDeviceRole('viewer')"
+                  class="text-left p-2.5 rounded-2xl border-2 border-baby-200 bg-white/70 hover:bg-white transition">
+                  <div class="font-bold text-xs sm:text-sm text-gray-700">👀 읽기 전용 (집/아이패드 · 열람 및 서버 수신만)</div>
+                  <p class="text-[11px] text-gray-500 mt-0.5">서버에서 최신 데이터만 불러오며, 서버로 자동 업로드하지 않아 원본을 보호합니다.</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- 읽기 전용 주소 복사 박스 -->
+            <div class="bg-amber-50/90 p-3 rounded-2xl border border-amber-200 space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-amber-900">🔗 집·아이패드용 읽기 전용 주소</span>
+                <span class="text-[10px] font-bold bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-full">덮어쓰기 잠금</span>
+              </div>
+              <p class="text-[11px] text-amber-800 leading-snug">
+                아래 주소를 복사해 집 PC나 아이패드 브라우저에 붙여넣으면 자동으로 <strong>읽기 전용 모드</strong>로 열립니다.
+              </p>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
+                <input type="text" id="readOnlyUrlInput" readonly onclick="this.select()"
+                  class="flex-1 min-w-0 bg-white border border-amber-300 rounded-xl px-2.5 py-2 text-[11px] text-gray-700 font-mono focus:outline-none" />
+                <button type="button" onclick="copyReadOnlyUrl()"
+                  class="bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-2xs transition shrink-0 flex items-center justify-center gap-1">
+                  <span>📋</span> 읽기 전용 주소 복사
+                </button>
+              </div>
+            </div>
+
+            <!-- Firebase 클라우드 연동 설정 -->
+            <form onsubmit="saveSyncConfigFromSettings(event)" class="space-y-2.5 pt-2 border-t border-baby-100">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-baby-700">☁️ Firebase 클라우드 연동 설정</span>
+                <span id="syncStatusText" class="text-[11px] font-semibold text-baby-600">확인 중...</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-baby-700 mb-1">Firebase Realtime Database URL</label>
+                <input type="url" id="settingsFirebaseUrl" placeholder="https://neutinamu-teacher-s-planner-default-rtdb.firebaseio.com"
+                  class="w-full bg-baby-50 border border-baby-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-baby-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-baby-700 mb-1">비밀 동기화 코드</label>
+                <input type="text" id="settingsFirebaseRoom" placeholder="euna-neutinamu-2026"
+                  class="w-full bg-baby-50 border border-baby-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-baby-400" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="submit"
+                  class="bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs py-2 rounded-xl transition">
+                  연결 설정 저장
+                </button>
+                <button type="button" onclick="disconnectSync()"
+                  class="bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs py-2 rounded-xl transition">
+                  연동 해제 (로컬만)
+                </button>
+              </div>
+            </form>
+
+            <!-- 수동 클라우드 제어 -->
+            <div class="pt-2.5 border-t border-baby-100 space-y-2">
+              <span class="text-xs font-bold text-baby-700 block">수동 클라우드 제어</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="forcePullFromFirebase()"
+                  class="bg-white hover:bg-baby-50 text-baby-700 border border-baby-200 font-bold text-xs py-2 px-2 rounded-xl transition">
+                  ⬇️ 서버에서 지금 불러오기
+                </button>
+                <button type="button" onclick="forcePushToFirebase()"
+                  class="bg-white hover:bg-baby-50 text-baby-700 border border-baby-200 font-bold text-xs py-2 px-2 rounded-xl transition">
+                  ⬆️ 서버로 지금 올리기
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 섹션 C (중앙 4칸): 자동/수동 스냅샷 백업 (최대 10개) -->
+          <div class="lg:col-span-4 bg-white rounded-3xl border-2 border-baby-200 shadow-soft p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-cute text-lg text-baby-600 flex items-center gap-1.5">
+                <span>📸</span> 스냅샷 백업 (최대 10개)
+              </h3>
+              <span id="snapshotListCountBadge" class="text-xs font-bold bg-baby-100 text-baby-700 px-2.5 py-0.5 rounded-full">0 / 10</span>
+            </div>
+            <p class="text-xs text-gray-500 mb-3 leading-relaxed">
+              상단 <strong>[💾 저장·백업]</strong> 클릭 시 또는 작업 중 30분 간격으로 의미 있는 변경이 있을 때 자동 기록됩니다.
+            </p>
+
+            <button type="button" onclick="createManualSnapshot()"
+              class="w-full mb-3 bg-gradient-to-r from-baby-400 to-baby-500 hover:from-baby-500 hover:to-baby-600 text-white font-cute text-sm py-2.5 rounded-2xl shadow-2xs transition flex items-center justify-center gap-1.5">
+              <span>📸</span> 지금 스냅샷 찍기
+            </button>
+
+            <div id="snapshotListContainer" class="space-y-2.5 max-h-[450px] overflow-y-auto pr-1">
+              <!-- JS로 스냅샷 목록 렌더링 -->
+            </div>
+          </div>
+
+          <!-- 섹션 D (우측 4칸): 일자별 대표 백업 (최근 7일) & JSON 파일 백업/복원 -->
+          <div class="lg:col-span-4 bg-white rounded-3xl border-2 border-baby-200 shadow-soft p-4 sm:p-5 flex flex-col space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-cute text-lg text-baby-600 flex items-center gap-1.5">
+                  <span>📅</span> 일자별 대표 백업 (7일)
+                </h3>
+                <span id="dailyBackupCountBadge" class="text-xs font-bold bg-baby-100 text-baby-700 px-2.5 py-0.5 rounded-full">0 / 7일</span>
+              </div>
+              <p class="text-xs text-gray-500 mb-3 leading-relaxed">
+                날짜별로 가장 최신의 정상 데이터 1개를 따로 보관합니다. 오늘 작업량이 많아도 어제·그제 백업이 밀려나지 않습니다.
+              </p>
+
+              <button type="button" onclick="updateDailyBackup(true)"
+                class="w-full mb-3 bg-baby-100 hover:bg-baby-200 text-baby-800 border border-baby-300 font-cute text-sm py-2.5 rounded-2xl transition flex items-center justify-center gap-1.5">
+                <span>📅</span> 오늘(<span id="todayDailyBtnLabel"></span>) 대표 백업 저장
+              </button>
+
+              <div id="dailyBackupListContainer" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+                <!-- JS로 일자별 백업 목록 렌더링 -->
+              </div>
+            </div>
+
+            <!-- JSON 파일 백업 / 복원 -->
+            <div class="pt-3 border-t border-baby-100 space-y-2">
+              <span class="text-xs font-bold text-baby-700 block">💾 PC 파일(.json) 백업 / 복원</span>
+              <button type="button" onclick="exportDataJson()"
+                class="w-full bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                <span>⬇️</span> 전체 데이터 .json 다운로드
+              </button>
+              <label class="w-full bg-baby-50 hover:bg-baby-100 text-baby-700 border border-dashed border-baby-300 font-bold text-xs py-2.5 rounded-xl cursor-pointer transition flex items-center justify-center gap-1.5">
+                <span>⬆️</span> .json 백업 파일 불러오기
+                <input type="file" accept=".json" onchange="importDataJson(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 모달 7: 백업 복원 확인 모달 (alert/confirm 대체) ==================== -->
+  <div id="confirmRestoreModal" onclick="if(event.target===this) closeConfirmRestoreModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl border-2 border-baby-400 shadow-2xl max-w-md w-full p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-baby-100 mb-3">
+        <h3 class="font-cute text-xl text-baby-600">🔄 백업 데이터 복원 확인</h3>
+        <button onclick="closeConfirmRestoreModal()" class="text-gray-400 hover:text-baby-600 text-xl font-bold">✕</button>
+      </div>
+      <p id="confirmRestoreDesc" class="text-sm text-gray-700 leading-relaxed mb-4">
+        선택한 백업 시점으로 수첩 내용을 복원할까요? 복원 직전 현재 상태는 스냅샷으로 먼저 보관됩니다.
+      </p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeConfirmRestoreModal()"
+          class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold py-2.5 rounded-xl text-sm transition">
+          취소
+        </button>
+        <button type="button" id="confirmRestoreActionBtn"
+          class="w-2/3 bg-baby-500 hover:bg-baby-600 text-white font-cute text-base py-2.5 rounded-xl shadow-xs transition">
+          이 시점으로 복원하기 🐰
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 토스트 알림 배너 ==================== -->
   <div id="toastBanner"
     class="fixed bottom-5 right-5 z-50 hidden bg-baby-600 text-white px-4 py-3 rounded-2xl shadow-lg font-bold text-sm items-center gap-2 transition-all">
@@ -809,11 +959,19 @@
   <script>
     const STORAGE_KEY = 'neutinamu_rabbit_planner_v1';
     const SYNC_CONFIG_KEY = 'neutinamu_rabbit_sync_config_v1';
+    const SNAPSHOTS_KEY = 'neutinamu_snapshots_v1';
+    const DAILY_BACKUPS_KEY = 'neutinamu_daily_backups_v1';
+    const DEVICE_ROLE_KEY = 'neutinamu_device_role_v1';
+
     const BASE_PAGE_TITLE = '🐰 느티나무 도서관 교무수첩';
     const DEFAULT_SYNC_CONFIG = {
       url: 'https://neutinamu-teacher-s-planner-default-rtdb.firebaseio.com',
       room: 'euna-neutinamu-2026'
     };
+
+    const AUTO_SNAPSHOT_INTERVAL_MS = 30 * 60 * 1000; // 30분 간격 자동 스냅샷
+    const MAX_SNAPSHOTS = 10;
+    const MAX_DAILY_BACKUPS = 7;
 
     // 매일 자정에 자동 복원 및 체크 해제되는 4대 기본 퇴근 항목
     const CORE_CHECKLIST_DEFAULTS = [
@@ -841,6 +999,10 @@
       notepadItems: [] // { id, title, content, updatedAt }
     };
 
+    let snapshots = [];     // [{ id, timestamp, createdAt, trigger, summary, signature, state }]
+    let dailyBackups = {};  // { 'YYYY-MM-DD': { date, updatedAt, summary, state } }
+    let deviceRole = 'master'; // 'master' | 'viewer'
+
     let isStickyDrawerOpen = true;
     let activeNotepadId = null;
     let titleBlinkInterval = null;
@@ -851,19 +1013,30 @@
     let syncConfig = { ...DEFAULT_SYNC_CONFIG };
     let syncPollTimer = null;
     let isApplyingRemoteUpdate = false;
+    let initialSyncCompleted = false;
     let lastLocalEditTime = 0;
 
-    // 1. 초기화
-    window.addEventListener('DOMContentLoaded', () => {
+    // 1. 안전한 초기화 순서: 로컬 로드 -> 백업/기기역할/동기화설정 로드 -> 서버 우선 조회 완료 후 자정 체크
+    window.addEventListener('DOMContentLoaded', async () => {
       loadLocalState();
+      loadBackupsFromStorage();
+      loadDeviceRole();
       loadSyncConfig();
-      checkDailyReset();
-      updateClockAndAlarm();
+
+      updateClockDisplayOnly();
       setInterval(updateClockAndAlarm, 1000);
       renderAll();
 
       if (syncConfig.url && syncConfig.room) {
-        startCloudSync(true);
+        await pullStateFromFirebase(true, false);
+        initialSyncCompleted = true;
+        checkDailyReset();
+        renderAll();
+        startCloudPollingOnly();
+      } else {
+        initialSyncCompleted = true;
+        checkDailyReset();
+        renderAll();
       }
     });
 
@@ -877,7 +1050,7 @@
 
     function getNowStamp() {
       const now = new Date();
-      return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
     }
 
     function markLocalEditing() {
@@ -898,6 +1071,42 @@
       if (ind2) ind2.textContent = text;
     }
 
+    // 데이터 유효성 검사: 빈 상태 또는 기본 샘플만 있는 초기 상태인지 판별
+    function hasMeaningfulData(stateObj) {
+      if (!stateObj || typeof stateObj !== 'object') return false;
+      const hasQuickNote = Boolean((stateObj.quickNote || '').trim());
+      const hasSticky = Array.isArray(stateObj.stickyNotes) && stateObj.stickyNotes.length > 0;
+      const hasEvents = Array.isArray(stateObj.events) && stateObj.events.length > 0;
+      const hasMessages = Array.isArray(stateObj.messages) && stateObj.messages.some(m => m.id !== 'sample_m1' && m.id !== 'sample_m2');
+      const hasNotepad = Array.isArray(stateObj.notepadItems) && stateObj.notepadItems.some(n => {
+        if (n.id !== 'np_welcome') return Boolean((n.title || '').trim() || (n.content || '').trim());
+        return Boolean(n.content && !n.content.startsWith('여기에 회의 내용이나'));
+      });
+      const hasGoals = Array.isArray(stateObj.workGoals) && stateObj.workGoals.some(g => g.id !== 'g1' && g.id !== 'g2');
+      const hasCustomChecklist = Array.isArray(stateObj.checklist) && stateObj.checklist.some(c => !['c1', 'c2', 'c3', 'c4'].includes(c.id));
+      return hasQuickNote || hasSticky || hasEvents || hasMessages || hasNotepad || hasGoals || hasCustomChecklist;
+    }
+
+    function buildStateSummary(stateObj) {
+      const evCount = (stateObj.events || []).length;
+      const npCount = (stateObj.notepadItems || []).length;
+      const msgCount = (stateObj.messages || []).length;
+      const stickyCount = (stateObj.stickyNotes || []).length + ((stateObj.quickNote || '').trim() ? 1 : 0);
+      const goalCount = (stateObj.workGoals || []).length;
+      return `일정 ${evCount} · 메모 ${npCount} · 메시지 ${msgCount} · 포스트잇 ${stickyCount} · 목표 ${goalCount}`;
+    }
+
+    function getStateContentSignature(stateObj) {
+      return JSON.stringify({
+        q: stateObj.quickNote || '',
+        s: stateObj.stickyNotes || [],
+        e: stateObj.events || [],
+        m: stateObj.messages || [],
+        n: stateObj.notepadItems || [],
+        g: stateObj.workGoals || []
+      });
+    }
+
     // 2. 로컬 상태 불러오기 & 저장
     function loadLocalState() {
       try {
@@ -908,6 +1117,8 @@
           if (!Array.isArray(appState.stickyNotes)) appState.stickyNotes = [];
           if (!Array.isArray(appState.workGoals)) appState.workGoals = [];
           if (!Array.isArray(appState.notepadItems)) appState.notepadItems = [];
+          if (!Array.isArray(appState.events)) appState.events = [];
+          if (!Array.isArray(appState.messages)) appState.messages = [];
         } else {
           const today = new Date();
           const in3Days = new Date(today);
@@ -945,7 +1156,8 @@
               updatedAt: getNowStamp()
             }
           ];
-          saveState(false);
+          // 초기 샘플 상태는 로컬에만 기록하고 절대 서버에 푸시하지 않음
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         }
 
         if (appState.notepadItems.length > 0 && !activeNotepadId) {
@@ -963,16 +1175,31 @@
       } catch (e) {
         console.error('로컬 저장 오류:', e);
       }
+
+      if (!isApplyingRemoteUpdate && hasMeaningfulData(appState)) {
+        maybeCreateAutoSnapshot();
+        updateDailyBackup(false);
+      }
+
       if (pushToCloud && !isApplyingRemoteUpdate) {
+        if (!initialSyncCompleted) return;
+        if (deviceRole === 'viewer') {
+          updateSaveIndicators('읽기 전용 모드 (로컬 임시저장) 👀');
+          return;
+        }
         if (syncConfig.url && syncConfig.room) {
-          pushStateToFirebase();
+          if (hasMeaningfulData(appState)) {
+            pushStateToFirebase(false);
+          } else {
+            updateSaveIndicators('로컬 저장 완료 (빈 데이터 업로드 차단됨)');
+          }
         } else {
           updateSaveIndicators('로컬 저장 완료 ✓');
         }
       }
     }
 
-    // 매일 자정 지나면 퇴근 체크리스트 자동 초기화 + 삭제됐던 기본 4대 항목 복원
+    // 매일 자정 지나면 퇴근 체크리스트만 초기화 (메모·일정·메시지·목표는 절대 건드리지 않음)
     function checkDailyReset() {
       const todayStr = getTodayStr();
       if (appState.checklistDate !== todayStr) {
@@ -988,7 +1215,7 @@
           ...CORE_CHECKLIST_DEFAULTS.map(item => ({ ...item, done: false })),
           ...customItems
         ];
-        saveState();
+        saveState(hasMeaningfulData(appState));
       }
     }
 
@@ -1011,7 +1238,7 @@
     }
 
     // 3. 실시간 시계 & 퇴근 알람
-    function updateClockAndAlarm() {
+    function updateClockDisplayOnly() {
       const now = new Date();
       const days = ['일', '월', '화', '수', '목', '금', '토'];
       document.getElementById('todayDateDisplay').textContent =
@@ -1021,8 +1248,17 @@
       const mm = String(now.getMinutes()).padStart(2, '0');
       const ss = String(now.getSeconds()).padStart(2, '0');
       document.getElementById('liveClockDisplay').textContent = `${hh}:${mm}:${ss}`;
+    }
 
+    function updateClockAndAlarm() {
+      updateClockDisplayOnly();
+      if (!initialSyncCompleted) return;
+
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
       const todayStr = getTodayStr();
+
       if (appState.checklistDate !== todayStr) {
         checkDailyReset();
         renderChecklist();
@@ -1125,6 +1361,7 @@
       renderMessages();
       renderNotepadList();
       loadActiveNotepadToEditor();
+      renderSettingsView();
     }
 
     // 5. 퇴근 체크리스트
@@ -1189,7 +1426,7 @@
       showToast(appState.alarmEnabled ? '퇴근 알람이 켜졌습니다 🔔' : '퇴근 알람이 꺼졌습니다', '⏰');
     }
 
-    // 6. 🎯 업무 목표 (자정 초기화 X)
+    // 6. 🎯 업무 목표
     function renderWorkGoals() {
       const container = document.getElementById('workGoalsContainer');
       const goals = appState.workGoals || [];
@@ -1715,7 +1952,7 @@
       showToast('D-Day 및 달력에 등록되었습니다! 🔥', '🔥');
     }
 
-    // 11. 메인 탭 전환 ('오늘의 수첩' / '메시지 보관함' / '메모장')
+    // 11. 메인 탭 전환 (정확히 3개 탭: 'diary' / 'messages' / 'notepad')
     function switchMainTab(tabName) {
       const views = {
         diary: document.getElementById('viewDiary'),
@@ -1746,6 +1983,19 @@
         renderNotepadList();
         loadActiveNotepadToEditor();
       }
+    }
+
+    function openSettingsModal() {
+      renderSettingsView();
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     // 12. 메시지 보관함
@@ -1929,7 +2179,6 @@
       copyTextToClipboard(msg.content, '메시지 본문이 클립보드에 복사되었어요! 💕');
     }
 
-
     function openMessageDetailModal(id) {
       const msg = appState.messages.find(m => m.id === id);
       if (!msg) return;
@@ -1973,12 +2222,12 @@
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       const modalCloseMap = [
+        ['confirmRestoreModal', closeConfirmRestoreModal],
+        ['settingsModal', closeSettingsModal],
         ['messageDetailModal', closeMessageDetailModal],
         ['dateEventModal', closeDateModal],
         ['quickDdayModal', closeQuickDdayModal],
         ['messageModal', closeMessageModal],
-        ['syncModal', closeSyncModal],
-        ['backupModal', closeBackupModal],
         ['alarmPopupModal', closeAlarmPopup]
       ];
       for (const [id, closeFn] of modalCloseMap) {
@@ -2029,7 +2278,7 @@
               <h4 class="font-bold text-sm text-baby-800 truncate">
                 ${escapeHtml(it.title || '제목 없는 메모')}
               </h4>
-              <span class="text-[10px] text-baby-400 shrink-0">${escapeHtml((it.updatedAt || '').slice(5))}</span>
+              <span class="text-[10px] text-baby-400 shrink-0">${escapeHtml((it.updatedAt || '').slice(5, 16))}</span>
             </div>
             <p class="text-xs text-gray-500 truncate">${escapeHtml(preview)}</p>
           </div>
@@ -2108,7 +2357,6 @@
       const title = (document.getElementById('notepadTitleInput').value || '').trim() || `느티나무_메모_${getTodayStr()}`;
       const content = document.getElementById('notepadContentInput').value || '';
 
-      // 파일명에 쓸 수 없는 특수문자만 안전하게 치환
       const safeFilename = title.replace(/[\\/:*?"<>|]/g, '_') + '.txt';
       const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -2147,7 +2395,7 @@
         showToast(`'${file.name}' 파일을 메모장으로 불러왔어요! 📂`, '📂');
       };
       reader.readAsText(file, 'UTF-8');
-      e.target.value = ''; // 같은 파일 재업로드 허용
+      e.target.value = '';
     }
 
     function copyCurrentNotepadContent() {
@@ -2169,15 +2417,374 @@
       showToast('선택한 메모를 삭제했습니다.', '🗑️');
     }
 
-    // 14. 실시간 동기화 (Firebase Realtime Database REST 연동)
+    // 14. 기기 설정, 읽기 전용 주소 복사, 스냅샷 백업(10개), 일자별 백업(7일)
+    function loadBackupsFromStorage() {
+      try {
+        const rawSnap = localStorage.getItem(SNAPSHOTS_KEY);
+        snapshots = rawSnap ? JSON.parse(rawSnap) : [];
+        if (!Array.isArray(snapshots)) snapshots = [];
+      } catch (e) {
+        snapshots = [];
+      }
+
+      try {
+        const rawDaily = localStorage.getItem(DAILY_BACKUPS_KEY);
+        dailyBackups = rawDaily ? JSON.parse(rawDaily) : {};
+        if (!dailyBackups || typeof dailyBackups !== 'object' || Array.isArray(dailyBackups)) {
+          dailyBackups = {};
+        }
+      } catch (e) {
+        dailyBackups = {};
+      }
+    }
+
+    function persistSnapshots() {
+      try {
+        localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(snapshots));
+      } catch (e) {
+        console.error('스냅샷 저장 오류:', e);
+      }
+    }
+
+    function persistDailyBackups() {
+      try {
+        localStorage.setItem(DAILY_BACKUPS_KEY, JSON.stringify(dailyBackups));
+      } catch (e) {
+        console.error('일자별 백업 저장 오류:', e);
+      }
+    }
+
+    function cloneStateSafe(stateObj) {
+      return JSON.parse(JSON.stringify(stateObj));
+    }
+
+    // 30분 간격 자동 스냅샷 (의미 있는 데이터가 있고, 직전 스냅샷과 내용이 달라졌을 때만)
+    function maybeCreateAutoSnapshot() {
+      if (!hasMeaningfulData(appState)) return;
+      const now = Date.now();
+      const latest = snapshots[0];
+      const currentSig = getStateContentSignature(appState);
+
+      if (latest) {
+        const elapsed = now - (latest.timestamp || 0);
+        if (elapsed < AUTO_SNAPSHOT_INTERVAL_MS) return;
+        if (latest.signature === currentSig) return;
+      }
+
+      addSnapshotRecord('자동 스냅샷 (30분 주기)');
+    }
+
+    function addSnapshotRecord(triggerLabel) {
+      const newSnap = {
+        id: 'snap_' + Date.now(),
+        timestamp: Date.now(),
+        createdAt: getNowStamp(),
+        trigger: triggerLabel,
+        summary: buildStateSummary(appState),
+        signature: getStateContentSignature(appState),
+        state: cloneStateSafe(appState)
+      };
+
+      snapshots.unshift(newSnap);
+      if (snapshots.length > MAX_SNAPSHOTS) {
+        snapshots = snapshots.slice(0, MAX_SNAPSHOTS);
+      }
+      persistSnapshots();
+      renderSettingsView();
+    }
+
+    function createManualSnapshot() {
+      if (!hasMeaningfulData(appState)) {
+        showToast('현재 수첩이 비어 있어 스냅샷을 만들지 않았습니다.', '⚠️');
+        return;
+      }
+      addSnapshotRecord('수동 스냅샷');
+      showToast('현재 상태가 스냅샷 백업에 저장되었습니다! 📸', '📸');
+    }
+
+    function deleteSnapshot(id) {
+      snapshots = snapshots.filter(s => s.id !== id);
+      persistSnapshots();
+      renderSettingsView();
+      showToast('선택한 스냅샷을 삭제했습니다.', '🗑️');
+    }
+
+    // 일자별 대표 백업 (최근 7일 보관, 빈 상태 덮어쓰기 차단)
+    function updateDailyBackup(showFeedback = false) {
+      if (!hasMeaningfulData(appState)) {
+        if (showFeedback) {
+          showToast('현재 수첩이 비어 있어 일자별 백업을 갱신하지 않았습니다.', '⚠️');
+        }
+        return;
+      }
+
+      const todayStr = getTodayStr();
+      dailyBackups[todayStr] = {
+        date: todayStr,
+        updatedAt: getNowStamp(),
+        summary: buildStateSummary(appState),
+        state: cloneStateSafe(appState)
+      };
+
+      const sortedDates = Object.keys(dailyBackups).sort((a, b) => b.localeCompare(a));
+      if (sortedDates.length > MAX_DAILY_BACKUPS) {
+        sortedDates.slice(MAX_DAILY_BACKUPS).forEach(oldDate => {
+          delete dailyBackups[oldDate];
+        });
+      }
+
+      persistDailyBackups();
+      renderSettingsView();
+      if (showFeedback) {
+        showToast(`${todayStr} 일자별 대표 백업이 저장되었습니다! 📅`, '📅');
+      }
+    }
+
+    function deleteDailyBackup(dateKey) {
+      delete dailyBackups[dateKey];
+      persistDailyBackups();
+      renderSettingsView();
+      showToast(`${dateKey} 일자별 백업을 삭제했습니다.`, '🗑️');
+    }
+
+    // 상단 [💾 저장·백업] 버튼: 로컬 저장 + 수동 스냅샷 + 오늘 일자별 백업 + 서버 안전 업로드
+    function manualSaveAndBackup() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error(e);
+      }
+
+      if (!hasMeaningfulData(appState)) {
+        showToast('작성된 내용이 없어 빈 데이터 백업·업로드를 차단했습니다.', '🛡️');
+        return;
+      }
+
+      addSnapshotRecord('저장·백업 버튼');
+      updateDailyBackup(false);
+
+      if (deviceRole === 'master' && syncConfig.url && syncConfig.room) {
+        pushStateToFirebase(true);
+      } else {
+        updateSaveIndicators('저장 및 백업 완료 ✓');
+        showToast('로컬 저장 + 스냅샷 + 일자별 백업 완료! 💾', '💾');
+      }
+    }
+
+    // 백업 복원 확인 모달
+    function promptRestoreBackup(type, keyOrId) {
+      const modal = document.getElementById('confirmRestoreModal');
+      const descEl = document.getElementById('confirmRestoreDesc');
+      const actionBtn = document.getElementById('confirmRestoreActionBtn');
+
+      let targetRecord = null;
+      let labelText = '';
+
+      if (type === 'snapshot') {
+        targetRecord = snapshots.find(s => s.id === keyOrId);
+        if (!targetRecord) return;
+        labelText = `[${targetRecord.createdAt}] 스냅샷 (${targetRecord.summary})`;
+      } else if (type === 'daily') {
+        targetRecord = dailyBackups[keyOrId];
+        if (!targetRecord) return;
+        labelText = `[${targetRecord.date}] 일자별 대표 백업 (${targetRecord.summary})`;
+      }
+
+      descEl.innerHTML = `<strong>${escapeHtml(labelText)}</strong> 시점으로 수첩 내용을 복원할까요?<br/><span class="text-xs text-baby-600">* 안전을 위해 복원 직전 현재 상태는 스냅샷으로 먼저 보관됩니다.</span>`;
+
+      actionBtn.onclick = () => {
+        if (hasMeaningfulData(appState)) {
+          addSnapshotRecord('복원 직전 자동 보관');
+        }
+        isApplyingRemoteUpdate = true;
+        appState = {
+          ...appState,
+          ...cloneStateSafe(targetRecord.state),
+          lastUpdated: Date.now()
+        };
+        if (appState.notepadItems.length > 0) {
+          activeNotepadId = appState.notepadItems[0].id;
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        isApplyingRemoteUpdate = false;
+
+        if (deviceRole === 'master' && syncConfig.url && syncConfig.room && hasMeaningfulData(appState)) {
+          pushStateToFirebase(false);
+        }
+
+        closeConfirmRestoreModal();
+        renderAll();
+        showToast('선택한 백업 시점으로 복원되었습니다! 🐰', '🐰');
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmRestoreModal() {
+      const modal = document.getElementById('confirmRestoreModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 기기 역할 (메인 노트북 vs 읽기 전용 집/아이패드)
+    function loadDeviceRole() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('view') === '1') {
+        deviceRole = 'viewer';
+      } else {
+        const savedRole = localStorage.getItem(DEVICE_ROLE_KEY);
+        deviceRole = savedRole === 'viewer' ? 'viewer' : 'master';
+      }
+      applyDeviceRoleUI();
+    }
+
+    function switchDeviceRole(newRole) {
+      deviceRole = newRole === 'viewer' ? 'viewer' : 'master';
+      localStorage.setItem(DEVICE_ROLE_KEY, deviceRole);
+      applyDeviceRoleUI();
+      renderSettingsView();
+      if (deviceRole === 'viewer') {
+        showToast('읽기 전용 모드로 전환되었습니다. 서버 자동 업로드가 잠깁니다 👀', '👀');
+      } else {
+        showToast('메인(노트북) 모드로 전환되었습니다 💻', '💻');
+      }
+    }
+
+    function applyDeviceRoleUI() {
+      const roleTextEl = document.getElementById('deviceRoleText');
+      const bannerEl = document.getElementById('viewerModeBanner');
+      if (deviceRole === 'viewer') {
+        if (roleTextEl) roleTextEl.textContent = '👀 읽기 전용';
+        if (bannerEl) bannerEl.classList.remove('hidden');
+      } else {
+        if (roleTextEl) roleTextEl.textContent = '💻 메인(노트북)';
+        if (bannerEl) bannerEl.classList.add('hidden');
+      }
+    }
+
+    function getReadOnlyShareUrl() {
+      const urlObj = new URL(window.location.href);
+      urlObj.hash = '';
+      urlObj.searchParams.set('view', '1');
+      return urlObj.toString();
+    }
+
+    function copyReadOnlyUrl() {
+      const url = getReadOnlyShareUrl();
+      copyTextToClipboard(url, '읽기 전용 주소(?view=1)가 클립보드에 복사되었어요! 👀');
+    }
+
+    // 설정 모달 내부 UI 렌더링
+    function renderSettingsView() {
+      const urlInput = document.getElementById('settingsFirebaseUrl');
+      const roomInput = document.getElementById('settingsFirebaseRoom');
+      if (urlInput) urlInput.value = syncConfig.url || '';
+      if (roomInput) roomInput.value = syncConfig.room || '';
+
+      const shareUrlInput = document.getElementById('readOnlyUrlInput');
+      if (shareUrlInput) shareUrlInput.value = getReadOnlyShareUrl();
+
+      const todayLabel = document.getElementById('todayDailyBtnLabel');
+      if (todayLabel) todayLabel.textContent = getTodayStr();
+
+      // 기기 역할 버튼 스타일
+      const masterBtn = document.getElementById('roleBtnMaster');
+      const viewerBtn = document.getElementById('roleBtnViewer');
+      if (masterBtn && viewerBtn) {
+        if (deviceRole === 'master') {
+          masterBtn.className = 'text-left p-2.5 rounded-2xl border-2 border-baby-500 bg-white shadow-2xs transition';
+          viewerBtn.className = 'text-left p-2.5 rounded-2xl border-2 border-baby-200 bg-white/60 hover:bg-white transition';
+        } else {
+          masterBtn.className = 'text-left p-2.5 rounded-2xl border-2 border-baby-200 bg-white/60 hover:bg-white transition';
+          viewerBtn.className = 'text-left p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-50/70 shadow-2xs transition';
+        }
+      }
+
+      // 스냅샷 목록 렌더링
+      document.getElementById('snapshotListCountBadge').textContent = `${snapshots.length} / ${MAX_SNAPSHOTS}`;
+      const snapContainer = document.getElementById('snapshotListContainer');
+      if (snapshots.length === 0) {
+        snapContainer.innerHTML = `
+          <div class="text-center py-8 px-4 bg-baby-50 rounded-2xl border border-dashed border-baby-200">
+            <p class="text-xs text-baby-600 font-semibold">아직 저장된 스냅샷이 없습니다.</p>
+            <p class="text-[11px] text-baby-400 mt-1">위 버튼을 누르거나 수첩 내용을 수정하면 자동으로 쌓입니다.</p>
+          </div>
+        `;
+      } else {
+        snapContainer.innerHTML = snapshots.map((snap, idx) => `
+          <div class="p-3 rounded-2xl bg-baby-50/70 border border-baby-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-baby-700 bg-white px-2 py-0.5 rounded-full border border-baby-200">
+                #${idx + 1} · ${escapeHtml(snap.trigger)}
+              </span>
+              <span class="text-[11px] text-gray-500 font-semibold">${escapeHtml(snap.createdAt)}</span>
+            </div>
+            <p class="text-xs text-gray-700 font-medium">${escapeHtml(snap.summary)}</p>
+            <div class="flex items-center gap-1.5 pt-1">
+              <button type="button" onclick="promptRestoreBackup('snapshot', '${snap.id}')"
+                class="flex-1 bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs py-1.5 px-2.5 rounded-xl transition">
+                🔄 복원
+              </button>
+              <button type="button" onclick="deleteSnapshot('${snap.id}')"
+                class="bg-white hover:bg-rose-100 text-rose-500 border border-rose-200 font-bold text-xs py-1.5 px-2.5 rounded-xl transition">
+                삭제
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 일자별 백업 목록 렌더링
+      const dailyKeys = Object.keys(dailyBackups).sort((a, b) => b.localeCompare(a));
+      document.getElementById('dailyBackupCountBadge').textContent = `${dailyKeys.length} / ${MAX_DAILY_BACKUPS}일`;
+      const dailyContainer = document.getElementById('dailyBackupListContainer');
+
+      if (dailyKeys.length === 0) {
+        dailyContainer.innerHTML = `
+          <div class="text-center py-8 px-4 bg-baby-50 rounded-2xl border border-dashed border-baby-200">
+            <p class="text-xs text-baby-600 font-semibold">아직 일자별 백업이 없습니다.</p>
+            <p class="text-[11px] text-baby-400 mt-1">오늘 내용을 작성하면 날짜별로 자동 보관됩니다.</p>
+          </div>
+        `;
+      } else {
+        dailyContainer.innerHTML = dailyKeys.map(dateKey => {
+          const item = dailyBackups[dateKey];
+          const isToday = dateKey === getTodayStr();
+          return `
+            <div class="p-3 rounded-2xl border ${isToday ? 'bg-baby-50 border-baby-300' : 'bg-white border-baby-200'} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-baby-700">
+                  📅 ${escapeHtml(item.date)} ${isToday ? '(오늘)' : ''}
+                </span>
+                <span class="text-[10px] text-gray-400">갱신: ${escapeHtml((item.updatedAt || '').slice(11))}</span>
+              </div>
+              <p class="text-xs text-gray-700 font-medium">${escapeHtml(item.summary)}</p>
+              <div class="flex items-center gap-1.5 pt-1">
+                <button type="button" onclick="promptRestoreBackup('daily', '${item.date}')"
+                  class="flex-1 bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs py-1.5 px-2.5 rounded-xl transition">
+                  🔄 복원
+                </button>
+                <button type="button" onclick="deleteDailyBackup('${item.date}')"
+                  class="bg-white hover:bg-rose-100 text-rose-500 border border-rose-200 font-bold text-xs py-1.5 px-2.5 rounded-xl transition">
+                  삭제
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // 15. 안전 클라우드 동기화 (Firebase Realtime Database REST 연동)
     function loadSyncConfig() {
       try {
         const raw = localStorage.getItem(SYNC_CONFIG_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           syncConfig = {
-            url: parsed.url || DEFAULT_SYNC_CONFIG.url,
-            room: parsed.room || DEFAULT_SYNC_CONFIG.room
+            url: parsed.url !== undefined ? parsed.url : DEFAULT_SYNC_CONFIG.url,
+            room: parsed.room !== undefined ? parsed.room : DEFAULT_SYNC_CONFIG.room
           };
         } else {
           syncConfig = { ...DEFAULT_SYNC_CONFIG };
@@ -2192,33 +2799,24 @@
     function updateSyncStatusUI(connected) {
       const dot = document.getElementById('syncStatusDot');
       const text = document.getElementById('syncStatusText');
+      if (!syncConfig.url || !syncConfig.room) {
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-400';
+        if (text) text.textContent = '로컬 전용';
+        return;
+      }
       if (connected) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        text.textContent = '클라우드 실시간 연동됨';
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        if (text) text.textContent = deviceRole === 'viewer' ? '서버 열람 연동됨' : '안전 백업 연동됨';
       } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-        text.textContent = '로컬 저장 중';
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        if (text) text.textContent = '로컬 저장 중';
       }
     }
 
-    function openSyncModal() {
-      document.getElementById('firebaseUrlInput').value = syncConfig.url || DEFAULT_SYNC_CONFIG.url;
-      document.getElementById('firebaseRoomInput').value = syncConfig.room || DEFAULT_SYNC_CONFIG.room;
-      const modal = document.getElementById('syncModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeSyncModal() {
-      const modal = document.getElementById('syncModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function saveSyncConfig(e) {
+    function saveSyncConfigFromSettings(e) {
       e.preventDefault();
-      let url = document.getElementById('firebaseUrlInput').value.trim();
-      const room = document.getElementById('firebaseRoomInput').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      let url = document.getElementById('settingsFirebaseUrl').value.trim();
+      const room = document.getElementById('settingsFirebaseRoom').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
 
       if (!url || !room) {
         showToast('데이터베이스 주소와 비밀 코드를 모두 입력해 주세요.', '⚠️');
@@ -2227,39 +2825,40 @@
       url = url.replace(/\/+$/, '');
       syncConfig = { url, room };
       localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
-      closeSyncModal();
-      startCloudSync(true);
+      pullStateFromFirebase(true, false).then(() => {
+        initialSyncCompleted = true;
+        startCloudPollingOnly();
+      });
     }
 
     function disconnectSync() {
       syncConfig = { url: '', room: '' };
-      localStorage.removeItem(SYNC_CONFIG_KEY);
+      localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
       if (syncPollTimer) clearInterval(syncPollTimer);
       updateSyncStatusUI(false);
-      closeSyncModal();
-      showToast('클라우드 연동이 해제되었습니다. 이제 이 PC에만 저장됩니다.', '💻');
+      renderSettingsView();
+      showToast('클라우드 연동이 해제되었습니다. 이제 이 기기에만 저장됩니다.', '💻');
     }
 
     function getFirebaseEndpoint() {
       return `${syncConfig.url}/planners/${syncConfig.room}.json`;
     }
 
-    function hasMeaningfulData(stateObj) {
-      if (!stateObj || typeof stateObj !== 'object') return false;
-      const hasQuickNote = Boolean((stateObj.quickNote || '').trim());
-      const hasSticky = Array.isArray(stateObj.stickyNotes) && stateObj.stickyNotes.length > 0;
-      const hasEvents = Array.isArray(stateObj.events) && stateObj.events.length > 0;
-      const hasMessages = Array.isArray(stateObj.messages) && stateObj.messages.some(m => m.id !== 'sample_m1' && m.id !== 'sample_m2');
-      const hasNotepad = Array.isArray(stateObj.notepadItems) && stateObj.notepadItems.some(n => n.id !== 'np_welcome' || (n.content && !n.content.startsWith('여기에 회의 내용이나')));
-      const hasGoals = Array.isArray(stateObj.workGoals) && stateObj.workGoals.some(g => g.id !== 'g1' && g.id !== 'g2');
-      return hasQuickNote || hasSticky || hasEvents || hasMessages || hasNotepad || hasGoals;
-    }
-
-    async function pushStateToFirebase() {
+    async function pushStateToFirebase(showFeedback = false) {
       if (!syncConfig.url || !syncConfig.room) {
         updateSaveIndicators('로컬 저장 완료 ✓');
         return;
       }
+      if (deviceRole === 'viewer') {
+        if (showFeedback) showToast('읽기 전용 모드에서는 서버로 업로드할 수 없습니다.', '👀');
+        return;
+      }
+      if (!hasMeaningfulData(appState)) {
+        updateSaveIndicators('빈 데이터 업로드 차단됨 🛡️');
+        if (showFeedback) showToast('수첩이 비어 있어 서버 덮어쓰기를 차단했습니다.', '🛡️');
+        return;
+      }
+
       try {
         const res = await fetch(getFirebaseEndpoint(), {
           method: 'PUT',
@@ -2268,7 +2867,8 @@
         });
         if (res.ok) {
           updateSyncStatusUI(true);
-          updateSaveIndicators('서버 저장 완료 ✓');
+          updateSaveIndicators('서버 안전 저장 완료 ✓');
+          if (showFeedback) showToast('저장 + 백업 + 서버 안전 업로드 완료! ☁️', '☁️');
         } else {
           updateSyncStatusUI(false);
           updateSaveIndicators('로컬 저장됨 (서버 응답 오류)');
@@ -2280,9 +2880,36 @@
       }
     }
 
-    async function pullStateFromFirebase(isInitial = false) {
+    async function forcePushToFirebase() {
+      if (!syncConfig.url || !syncConfig.room) {
+        showToast('먼저 Firebase 주소와 동기화 코드를 저장해 주세요.', '⚠️');
+        return;
+      }
+      if (deviceRole === 'viewer') {
+        showToast('읽기 전용 모드에서는 서버로 올릴 수 없습니다. 먼저 메인 모드로 전환해 주세요.', '👀');
+        return;
+      }
+      if (!hasMeaningfulData(appState)) {
+        showToast('수첩 내용이 비어 있어 업로드가 차단되었습니다. 내용을 먼저 작성해 주세요.', '🛡️');
+        return;
+      }
+      await pushStateToFirebase(true);
+    }
+
+    async function forcePullFromFirebase() {
+      if (!syncConfig.url || !syncConfig.room) {
+        showToast('먼저 Firebase 주소와 동기화 코드를 저장해 주세요.', '⚠️');
+        return;
+      }
+      if (hasMeaningfulData(appState)) {
+        addSnapshotRecord('서버 불러오기 직전 보관');
+      }
+      await pullStateFromFirebase(true, true);
+    }
+
+    async function pullStateFromFirebase(isInitial = false, isForced = false) {
       if (!syncConfig.url || !syncConfig.room) return;
-      if (!isInitial && isUserActivelyEditing()) return;
+      if (!isInitial && !isForced && isUserActivelyEditing()) return;
 
       try {
         const res = await fetch(getFirebaseEndpoint());
@@ -2291,12 +2918,11 @@
         updateSyncStatusUI(true);
 
         if (!remoteData) {
-          if (hasMeaningfulData(appState)) {
-            await pushStateToFirebase();
+          if (hasMeaningfulData(appState) && deviceRole === 'master') {
+            await pushStateToFirebase(false);
             if (isInitial) showToast('클라우드 연결 완료! 현재 수첩 데이터를 업로드했습니다 ☁️', '☁️');
           } else if (isInitial) {
             updateSaveIndicators('클라우드 연결됨 ✓');
-            showToast('클라우드에 연결되었습니다 ☁️', '☁️');
           }
           return;
         }
@@ -2304,70 +2930,78 @@
         const remoteHasData = hasMeaningfulData(remoteData);
         const localHasData = hasMeaningfulData(appState);
 
-        if (isInitial) {
-          if (remoteHasData || !localHasData) {
+        // 서버 데이터가 비어 있는데 로컬에 데이터가 있다면 절대 덮어쓰지 않음
+        if (!remoteHasData && localHasData) {
+          if (deviceRole === 'master') {
+            await pushStateToFirebase(false);
+          }
+          return;
+        }
+
+        if (isInitial || isForced) {
+          if (remoteHasData) {
+            // 메인(노트북) 모드에서는 로컬 데이터가 서버보다 최신일 경우 로컬을 보존
+            if (!isForced && deviceRole === 'master' && localHasData && (appState.lastUpdated || 0) > (remoteData.lastUpdated || 0)) {
+              await pushStateToFirebase(false);
+              updateSaveIndicators('노트북 최신본 유지 및 서버 반영 ✓');
+              return;
+            }
+
             isApplyingRemoteUpdate = true;
             appState = { ...appState, ...remoteData };
             if (!Array.isArray(appState.notepadItems)) appState.notepadItems = [];
             if (!Array.isArray(appState.workGoals)) appState.workGoals = [];
             if (!Array.isArray(appState.stickyNotes)) appState.stickyNotes = [];
+            if (!Array.isArray(appState.events)) appState.events = [];
+            if (!Array.isArray(appState.messages)) appState.messages = [];
             if (appState.notepadItems.length > 0 && !appState.notepadItems.some(n => n.id === activeNotepadId)) {
               activeNotepadId = appState.notepadItems[0].id;
             }
-            saveState(false);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            updateDailyBackup(false);
             renderAll();
             isApplyingRemoteUpdate = false;
             updateSaveIndicators('서버 데이터 불러옴 ✓');
-            showToast('클라우드에서 저장된 수첩 데이터를 불러왔어요! ☁️', '☁️');
-          } else {
-            await pushStateToFirebase();
-            showToast('현재 수첩 데이터를 클라우드에 반영했습니다! ☁️', '☁️');
+            if (isForced || deviceRole === 'viewer') {
+              showToast('서버에서 최신 수첩 데이터를 불러왔어요! ☁️', '☁️');
+            }
           }
           return;
         }
 
+        // 백그라운드 폴링: 읽기 전용(viewer) 모드거나 로컬이 비어 있을 때만 서버 최신본 반영
         if (remoteData.lastUpdated && remoteData.lastUpdated > (appState.lastUpdated || 0)) {
-          if (!remoteHasData && localHasData) return;
-          isApplyingRemoteUpdate = true;
-          appState = { ...appState, ...remoteData };
-          if (!Array.isArray(appState.notepadItems)) appState.notepadItems = [];
-          if (!Array.isArray(appState.workGoals)) appState.workGoals = [];
-          if (!Array.isArray(appState.stickyNotes)) appState.stickyNotes = [];
-          if (appState.notepadItems.length > 0 && !appState.notepadItems.some(n => n.id === activeNotepadId)) {
-            activeNotepadId = appState.notepadItems[0].id;
+          if (deviceRole === 'viewer' || !localHasData) {
+            isApplyingRemoteUpdate = true;
+            appState = { ...appState, ...remoteData };
+            if (!Array.isArray(appState.notepadItems)) appState.notepadItems = [];
+            if (!Array.isArray(appState.workGoals)) appState.workGoals = [];
+            if (!Array.isArray(appState.stickyNotes)) appState.stickyNotes = [];
+            if (!Array.isArray(appState.events)) appState.events = [];
+            if (!Array.isArray(appState.messages)) appState.messages = [];
+            if (appState.notepadItems.length > 0 && !appState.notepadItems.some(n => n.id === activeNotepadId)) {
+              activeNotepadId = appState.notepadItems[0].id;
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            renderAll();
+            isApplyingRemoteUpdate = false;
+            updateSaveIndicators('서버 동기화 완료 ✓');
           }
-          saveState(false);
-          renderAll();
-          isApplyingRemoteUpdate = false;
-          updateSaveIndicators('서버 동기화 완료 ✓');
         }
       } catch (e) {
         updateSyncStatusUI(false);
-        if (isInitial) {
-          showToast('연결에 실패했습니다. Firebase 주소와 읽기/쓰기 권한을 확인해 주세요.', '⚠️');
+        if (isInitial || isForced) {
+          showToast('서버 연결 확인 중 오류가 발생했습니다. 로컬 저장은 정상 작동합니다.', '⚠️');
         }
       }
     }
 
-    function startCloudSync(isInitial = false) {
+    function startCloudPollingOnly() {
       if (syncPollTimer) clearInterval(syncPollTimer);
-      pullStateFromFirebase(isInitial);
-      syncPollTimer = setInterval(() => pullStateFromFirebase(false), 4000);
+      syncPollTimer = setInterval(() => pullStateFromFirebase(false, false), 5000);
     }
 
-    // 15. JSON 백업 및 복원
-    function openBackupModal() {
-      const modal = document.getElementById('backupModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeBackupModal() {
-      const modal = document.getElementById('backupModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
+    // 16. JSON 백업 및 복원
     function exportDataJson() {
       const dataStr = JSON.stringify(appState, null, 2);
       const blob = new Blob([dataStr], { type: 'application/json' });
@@ -2379,8 +3013,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      closeBackupModal();
-      showToast('백업 파일이 다운로드되었습니다! 💾', '💾');
+      showToast('백업 파일(.json)이 다운로드되었습니다! 💾', '💾');
     }
 
     function importDataJson(e) {
@@ -2391,19 +3024,22 @@
         try {
           const imported = JSON.parse(evt.target.result);
           if (!imported || typeof imported !== 'object') throw new Error('Invalid');
+          if (hasMeaningfulData(appState)) {
+            addSnapshotRecord('파일 복원 직전 보관');
+          }
           appState = { ...appState, ...imported };
           saveState(true);
           renderAll();
-          closeBackupModal();
           showToast('백업 데이터를 성공적으로 복원했습니다! 🐰', '🐰');
         } catch (err) {
           showToast('올바른 백업 파일(.json)이 아닙니다.', '⚠️');
         }
       };
       reader.readAsText(file);
+      e.target.value = '';
     }
 
-    // 16. 공통 유틸리티
+    // 17. 공통 유틸리티
     function copyTextToClipboard(text, successMsg) {
       const tempArea = document.createElement('textarea');
       tempArea.value = text;
