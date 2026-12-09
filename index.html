@@ -119,7 +119,7 @@
               느티나무 도서관 교무수첩
             </h1>
             <p id="todayDateDisplay" class="text-xs text-baby-500 font-semibold mt-0.5">
-              2026년 12월 4일 (금)
+              2026년 12월 9일 (수)
             </p>
           </div>
         </div>
@@ -133,7 +133,7 @@
         </div>
       </div>
 
-      <!-- 중앙 메인 뷰 전환 탭 (3개 탭 고정: 오늘의 수첩 -> 메시지 보관함 -> 메모장) -->
+      <!-- 중앙 메인 뷰 전환 탭 (3개 탭: 오늘의 수첩 -> 메시지 보관함 -> 메모장) -->
       <nav class="flex items-center bg-baby-100 p-1 rounded-2xl border border-baby-200 overflow-x-auto max-w-full">
         <button id="tabBtnDiary" onclick="switchMainTab('diary')"
           class="px-3.5 sm:px-4 py-2 rounded-xl font-cute text-sm sm:text-base transition-all bg-baby-500 text-white shadow-sm flex items-center gap-1.5 whitespace-nowrap">
@@ -252,7 +252,7 @@
           </form>
         </div>
 
-        <!-- 카드 2: 🎯 업무 목표 (자정 초기화 없이 유지되는 할 일 목록) -->
+        <!-- 카드 2: 🎯 업무 목표 (달력 일정 연동 및 양방향 완료 지원) -->
         <div class="bg-white rounded-3xl border-2 border-baby-200 shadow-cute p-5">
           <div class="flex items-center justify-between mb-2.5">
             <h2 class="font-cute text-lg text-baby-600 flex items-center gap-1.5">
@@ -264,7 +264,7 @@
             </button>
           </div>
           <p class="text-[11px] text-baby-500 mb-3">
-            폐기 도서 정리, 도서 구입 등 진행 중인 업무를 적어두고 체크하세요.
+            직접 추가한 업무나 달력에서 연동한 일정이 모입니다. 완료 체크 시 달력 일정과 함께 반영됩니다.
           </p>
 
           <ul id="workGoalsContainer" class="space-y-2 mb-3 max-h-60 overflow-y-auto pr-1">
@@ -329,10 +329,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-baby-100 text-xs text-baby-600">
           <div class="flex items-center gap-3 flex-wrap">
             <span class="flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-full bg-baby-400 inline-block"></span> 일반 일정
-            </span>
-            <span class="flex items-center gap-1">
-              <span class="w-2.5 h-2.5 rounded-full bg-baby-600 inline-block"></span> 제출 기한(D-Day)
+              <span class="w-2.5 h-2.5 rounded-full bg-baby-400 inline-block"></span> 지정 색상 · 기간 일정 지원
             </span>
             <span class="flex items-center gap-1">
               <span class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></span> 메시지 마감일
@@ -583,34 +580,70 @@
     </div>
   </div>
 
-  <!-- ==================== 모달 2: 날짜별 일정 관리 모달 ==================== -->
-  <div id="dateEventModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl border-2 border-baby-300 shadow-2xl max-w-md w-full p-6">
+  <!-- ==================== 모달 2: 날짜별 일정 관리 모달 (기간·색상·완료·업무목표 연동) ==================== -->
+  <div id="dateEventModal" onclick="if(event.target===this) closeDateModal()" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl border-2 border-baby-300 shadow-2xl max-w-lg w-full p-6 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-baby-100">
         <h3 id="dateModalTitle" class="font-cute text-xl text-baby-600">
-          📅 2026년 12월 4일 일정
+          📅 2026년 12월 9일 일정
         </h3>
-        <button onclick="closeDateModal()" class="text-gray-400 hover:text-baby-600 text-xl font-bold">✕</button>
+        <button onclick="closeDateModal()" title="닫기 (ESC)" class="text-gray-400 hover:text-baby-600 text-xl font-bold">✕</button>
       </div>
 
-      <div id="dateModalEventList" class="my-4 space-y-2 max-h-52 overflow-y-auto">
+      <!-- 해당 날짜의 일정 목록 (완료 버튼 포함) -->
+      <div id="dateModalEventList" class="my-4 space-y-2 max-h-56 overflow-y-auto pr-1">
         <!-- JS 렌더링 -->
       </div>
 
+      <!-- 새 일정 등록 폼 -->
       <form onsubmit="saveCalendarEvent(event)" class="bg-baby-50 p-4 rounded-2xl border border-baby-200 space-y-3">
         <input type="hidden" id="selectedDateInput" />
+
         <div>
           <label class="block text-xs font-bold text-baby-700 mb-1">새 일정 / 행사 내용</label>
-          <input type="text" id="eventTitleInput" required placeholder="예: 독서동아리 모임, 예산 품의 마감"
+          <input type="text" id="eventTitleInput" required placeholder="예: 장서점검 주간, 독서동아리 모임, 도서 구입 마감"
             class="w-full bg-white border border-baby-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-baby-400" />
         </div>
 
-        <label class="flex items-center gap-2 cursor-pointer select-none">
-          <input type="checkbox" id="eventIsDdayCheckbox" class="w-4 h-4 accent-baby-500 rounded" />
-          <span class="text-xs font-semibold text-baby-700">
-            🔥 우측 <strong>제출 기한(D-Day) 보드</strong>에도 함께 표시
-          </span>
-        </label>
+        <!-- 시작 날짜 & 종료 날짜 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-baby-700 mb-1">시작 날짜</label>
+            <input type="date" id="eventStartDateInput" required onchange="syncEndDateMin()"
+              class="w-full bg-white border border-baby-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-baby-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-baby-700 mb-1">끝나는 날짜 (하루면 동일)</label>
+            <input type="date" id="eventEndDateInput"
+              class="w-full bg-white border border-baby-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-baby-400" />
+          </div>
+        </div>
+
+        <!-- 달력 표시 색상 선택 -->
+        <div>
+          <label class="block text-xs font-bold text-baby-700 mb-1.5">🎨 달력 표시 색상</label>
+          <input type="hidden" id="eventColorInput" value="pink" />
+          <div id="eventColorPalette" class="flex flex-wrap items-center gap-2">
+            <!-- JS로 색상 버튼 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 연동 옵션 체크박스 2종 -->
+        <div class="space-y-2 pt-1 border-t border-baby-200/70">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="eventLinkGoalCheckbox" class="w-4 h-4 accent-baby-500 rounded" />
+            <span class="text-xs font-semibold text-baby-800">
+              🎯 좌측 <strong>업무 목표</strong>에도 함께 등록 (완료 시 동시 체크)
+            </span>
+          </label>
+
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="eventIsDdayCheckbox" class="w-4 h-4 accent-baby-500 rounded" />
+            <span class="text-xs font-semibold text-baby-700">
+              🔥 우측 <strong>제출 기한(D-Day) 보드</strong>에도 함께 표시
+            </span>
+          </label>
+        </div>
 
         <button type="submit"
           class="w-full bg-baby-500 hover:bg-baby-600 text-white font-cute text-base py-2.5 rounded-xl shadow-xs transition">
@@ -621,7 +654,7 @@
   </div>
 
   <!-- ==================== 모달 3: D-Day 빠른 추가 모달 ==================== -->
-  <div id="quickDdayModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+  <div id="quickDdayModal" onclick="if(event.target===this) closeQuickDdayModal()" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl border-2 border-baby-300 shadow-2xl max-w-sm w-full p-6">
       <div class="flex items-center justify-between pb-3 border-b border-baby-100 mb-4">
         <h3 class="font-cute text-xl text-baby-600">🔥 제출 기한(D-Day) 추가</h3>
@@ -638,6 +671,12 @@
           <input type="date" id="quickDdayDate" required
             class="w-full bg-baby-50 border border-baby-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-baby-400" />
         </div>
+        <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
+          <input type="checkbox" id="quickDdayLinkGoalCheckbox" class="w-4 h-4 accent-baby-500 rounded" />
+          <span class="text-xs font-semibold text-baby-800">
+            🎯 좌측 <strong>업무 목표</strong>에도 함께 등록
+          </span>
+        </label>
         <button type="submit"
           class="w-full bg-baby-500 hover:bg-baby-600 text-white font-cute text-base py-2.5 rounded-xl shadow-xs transition mt-2">
           달력 & D-Day에 등록하기
@@ -647,7 +686,7 @@
   </div>
 
   <!-- ==================== 모달 4: 메시지 저장/수정 모달 ==================== -->
-  <div id="messageModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+  <div id="messageModal" onclick="if(event.target===this) closeMessageModal()" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl border-2 border-baby-300 shadow-2xl max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-baby-100 mb-4">
         <h3 id="msgModalHeader" class="font-cute text-xl text-baby-600">✍️ 메시지 보관함에 저장</h3>
@@ -773,13 +812,12 @@
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-          <!-- 섹션 A & B (좌측 4칸): 기기 역할, 읽기 전용 주소 복사, 클라우드 설정 -->
+          <!-- 섹션 A & B (좌측 4칸) -->
           <div class="lg:col-span-4 bg-white rounded-3xl border-2 border-baby-200 shadow-soft p-4 sm:p-5 space-y-4">
             <h3 class="font-cute text-lg text-baby-600 flex items-center gap-1.5">
               <span>💻</span> 기기 역할 & 읽기 전용 주소
             </h3>
 
-            <!-- 기기 역할 선택 버튼 -->
             <div class="bg-baby-50 p-3 rounded-2xl border border-baby-200 space-y-2">
               <span class="text-xs font-bold text-baby-700 block">현재 이 기기의 역할 선택</span>
               <div class="grid grid-cols-1 gap-2">
@@ -796,7 +834,6 @@
               </div>
             </div>
 
-            <!-- 읽기 전용 주소 복사 박스 -->
             <div class="bg-amber-50/90 p-3 rounded-2xl border border-amber-200 space-y-2">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-xs font-bold text-amber-900">🔗 집·아이패드용 읽기 전용 주소</span>
@@ -815,7 +852,6 @@
               </div>
             </div>
 
-            <!-- Firebase 클라우드 연동 설정 -->
             <form onsubmit="saveSyncConfigFromSettings(event)" class="space-y-2.5 pt-2 border-t border-baby-100">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-baby-700">☁️ Firebase 클라우드 연동 설정</span>
@@ -844,7 +880,6 @@
               </div>
             </form>
 
-            <!-- 수동 클라우드 제어 -->
             <div class="pt-2.5 border-t border-baby-100 space-y-2">
               <span class="text-xs font-bold text-baby-700 block">수동 클라우드 제어</span>
               <div class="grid grid-cols-2 gap-2">
@@ -905,7 +940,6 @@
               </div>
             </div>
 
-            <!-- JSON 파일 백업 / 복원 -->
             <div class="pt-3 border-t border-baby-100 space-y-2">
               <span class="text-xs font-bold text-baby-700 block">💾 PC 파일(.json) 백업 / 복원</span>
               <button type="button" onclick="exportDataJson()"
@@ -925,7 +959,7 @@
     </div>
   </div>
 
-  <!-- ==================== 모달 7: 백업 복원 확인 모달 (alert/confirm 대체) ==================== -->
+  <!-- ==================== 모달 7: 백업 복원 확인 모달 ==================== -->
   <div id="confirmRestoreModal" onclick="if(event.target===this) closeConfirmRestoreModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl border-2 border-baby-400 shadow-2xl max-w-md w-full p-6">
       <div class="flex items-center justify-between pb-3 border-b border-baby-100 mb-3">
@@ -969,11 +1003,56 @@
       room: 'euna-neutinamu-2026'
     };
 
-    const AUTO_SNAPSHOT_INTERVAL_MS = 30 * 60 * 1000; // 30분 간격 자동 스냅샷
+    const AUTO_SNAPSHOT_INTERVAL_MS = 30 * 60 * 1000;
     const MAX_SNAPSHOTS = 10;
     const MAX_DAILY_BACKUPS = 7;
 
-    // 매일 자정에 자동 복원 및 체크 해제되는 4대 기본 퇴근 항목
+    // 7가지 달력 일정 표시 색상 팔레트
+    const EVENT_COLORS = {
+      pink: {
+        label: '핑크(기본)',
+        dotClass: 'bg-baby-400',
+        badgeClass: 'bg-baby-100 text-baby-800 border-baby-200',
+        ddayBadgeClass: 'bg-baby-500 text-white border-baby-500 font-semibold'
+      },
+      rose: {
+        label: '코랄 레드',
+        dotClass: 'bg-rose-400',
+        badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+        ddayBadgeClass: 'bg-rose-500 text-white border-rose-500 font-semibold'
+      },
+      orange: {
+        label: '살구 오렌지',
+        dotClass: 'bg-orange-400',
+        badgeClass: 'bg-orange-100 text-orange-800 border-orange-200',
+        ddayBadgeClass: 'bg-orange-500 text-white border-orange-500 font-semibold'
+      },
+      amber: {
+        label: '레몬 옐로우',
+        dotClass: 'bg-amber-400',
+        badgeClass: 'bg-amber-100 text-amber-900 border-amber-200',
+        ddayBadgeClass: 'bg-amber-500 text-white border-amber-500 font-semibold'
+      },
+      emerald: {
+        label: '민트 그린',
+        dotClass: 'bg-emerald-400',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        ddayBadgeClass: 'bg-emerald-500 text-white border-emerald-500 font-semibold'
+      },
+      sky: {
+        label: '스카이 블루',
+        dotClass: 'bg-sky-400',
+        badgeClass: 'bg-sky-100 text-sky-800 border-sky-200',
+        ddayBadgeClass: 'bg-sky-500 text-white border-sky-500 font-semibold'
+      },
+      purple: {
+        label: '라벤더',
+        dotClass: 'bg-purple-400',
+        badgeClass: 'bg-purple-100 text-purple-800 border-purple-200',
+        ddayBadgeClass: 'bg-purple-500 text-white border-purple-500 font-semibold'
+      }
+    };
+
     const CORE_CHECKLIST_DEFAULTS = [
       { id: 'c1', text: '보일러 끄기' },
       { id: 'c2', text: '냉난방기 끄기' },
@@ -993,15 +1072,16 @@
         { id: 'g2', text: '도서 구입 목록 검토', done: false }
       ],
       quickNote: '',
-      stickyNotes: [], // { id, content, createdAt }
-      events: [],      // { id, date: 'YYYY-MM-DD', title, isDday, completed }
-      messages: [],    // { id, type: 'received'|'sent', title, tag, content, deadline: 'YYYY-MM-DD'|'', createdAt, completed }
-      notepadItems: [] // { id, title, content, updatedAt }
+      stickyNotes: [],
+      // events 항목: { id, date, startDate, endDate, title, color, linkToGoal, goalId, isDday, completed }
+      events: [],
+      messages: [],
+      notepadItems: []
     };
 
-    let snapshots = [];     // [{ id, timestamp, createdAt, trigger, summary, signature, state }]
-    let dailyBackups = {};  // { 'YYYY-MM-DD': { date, updatedAt, summary, state } }
-    let deviceRole = 'master'; // 'master' | 'viewer'
+    let snapshots = [];
+    let dailyBackups = {};
+    let deviceRole = 'master';
 
     let isStickyDrawerOpen = true;
     let activeNotepadId = null;
@@ -1016,13 +1096,14 @@
     let initialSyncCompleted = false;
     let lastLocalEditTime = 0;
 
-    // 1. 안전한 초기화 순서: 로컬 로드 -> 백업/기기역할/동기화설정 로드 -> 서버 우선 조회 완료 후 자정 체크
+    // 1. 안전한 초기화 순서
     window.addEventListener('DOMContentLoaded', async () => {
       loadLocalState();
       loadBackupsFromStorage();
       loadDeviceRole();
       loadSyncConfig();
 
+      renderEventColorPalette('pink');
       updateClockDisplayOnly();
       setInterval(updateClockAndAlarm, 1000);
       renderAll();
@@ -1071,7 +1152,22 @@
       if (ind2) ind2.textContent = text;
     }
 
-    // 데이터 유효성 검사: 빈 상태 또는 기본 샘플만 있는 초기 상태인지 판별
+    // 기존 단일 날짜(ev.date) 일정 데이터도 startDate/endDate와 호환되도록 정규화
+    function normalizeEventDates(ev) {
+      const start = ev.startDate || ev.date || getTodayStr();
+      const end = ev.endDate && ev.endDate >= start ? ev.endDate : start;
+      return { start, end };
+    }
+
+    function formatEventPeriodShort(ev) {
+      const { start, end } = normalizeEventDates(ev);
+      const sLabel = start.slice(5).replace('-', '/');
+      if (start === end) return sLabel;
+      const eLabel = end.slice(5).replace('-', '/');
+      return `${sLabel}~${eLabel}`;
+    }
+
+    // 데이터 유효성 검사
     function hasMeaningfulData(stateObj) {
       if (!stateObj || typeof stateObj !== 'object') return false;
       const hasQuickNote = Boolean((stateObj.quickNote || '').trim());
@@ -1156,7 +1252,6 @@
               updatedAt: getNowStamp()
             }
           ];
-          // 초기 샘플 상태는 로컬에만 기록하고 절대 서버에 푸시하지 않음
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         }
 
@@ -1199,7 +1294,6 @@
       }
     }
 
-    // 매일 자정 지나면 퇴근 체크리스트만 초기화 (메모·일정·메시지·목표는 절대 건드리지 않음)
     function checkDailyReset() {
       const todayStr = getTodayStr();
       if (appState.checklistDate !== todayStr) {
@@ -1426,7 +1520,7 @@
       showToast(appState.alarmEnabled ? '퇴근 알람이 켜졌습니다 🔔' : '퇴근 알람이 꺼졌습니다', '⏰');
     }
 
-    // 6. 🎯 업무 목표
+    // 6. 🎯 업무 목표 (달력 일정과 양방향 완료 동기화 지원)
     function renderWorkGoals() {
       const container = document.getElementById('workGoalsContainer');
       const goals = appState.workGoals || [];
@@ -1440,21 +1534,26 @@
         return;
       }
 
-      container.innerHTML = goals.map(goal => `
-        <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl border transition ${
-          goal.done ? 'bg-baby-50 border-baby-100' : 'bg-white border-baby-200 hover:border-baby-300'
-        }">
-          <label class="flex items-center gap-2.5 cursor-pointer flex-1 select-none min-w-0">
-            <input type="checkbox" ${goal.done ? 'checked' : ''} onchange="toggleWorkGoal('${goal.id}')"
-              class="w-4 h-4 accent-baby-500 rounded cursor-pointer shrink-0" />
-            <span class="text-sm font-medium break-words ${goal.done ? 'line-through text-gray-400' : 'text-gray-700'}">
-              ${escapeHtml(goal.text)}
-            </span>
-          </label>
-          <button onclick="deleteWorkGoal('${goal.id}')" title="삭제"
-            class="text-gray-300 hover:text-rose-500 text-xs px-1 shrink-0">✕</button>
-        </li>
-      `).join('');
+      container.innerHTML = goals.map(goal => {
+        const linkedBadge = goal.linkedEventId
+          ? `<span class="inline-block text-[10px] bg-baby-100 text-baby-700 font-bold px-1.5 py-0.2 rounded-md mr-1">📅 달력연동</span>`
+          : '';
+        return `
+          <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl border transition ${
+            goal.done ? 'bg-baby-50 border-baby-100' : 'bg-white border-baby-200 hover:border-baby-300'
+          }">
+            <label class="flex items-center gap-2.5 cursor-pointer flex-1 select-none min-w-0">
+              <input type="checkbox" ${goal.done ? 'checked' : ''} onchange="toggleWorkGoal('${goal.id}')"
+                class="w-4 h-4 accent-baby-500 rounded cursor-pointer shrink-0" />
+              <span class="text-sm font-medium break-words ${goal.done ? 'line-through text-gray-400' : 'text-gray-700'}">
+                ${linkedBadge}${escapeHtml(goal.text)}
+              </span>
+            </label>
+            <button onclick="deleteWorkGoal('${goal.id}')" title="삭제"
+              class="text-gray-300 hover:text-rose-500 text-xs px-1 shrink-0">✕</button>
+          </li>
+        `;
+      }).join('');
     }
 
     function addWorkGoal(e) {
@@ -1472,12 +1571,26 @@
       const target = appState.workGoals.find(g => g.id === id);
       if (target) {
         target.done = !target.done;
+        if (target.linkedEventId) {
+          const linkedEv = appState.events.find(ev => ev.id === target.linkedEventId);
+          if (linkedEv) linkedEv.completed = target.done;
+        }
         saveState();
         renderWorkGoals();
+        renderCalendar();
+        renderDdayBoard();
       }
     }
 
     function deleteWorkGoal(id) {
+      const target = appState.workGoals.find(g => g.id === id);
+      if (target && target.linkedEventId) {
+        const linkedEv = appState.events.find(ev => ev.id === target.linkedEventId);
+        if (linkedEv) {
+          linkedEv.linkToGoal = false;
+          linkedEv.goalId = '';
+        }
+      }
       appState.workGoals = appState.workGoals.filter(g => g.id !== id);
       saveState();
       renderWorkGoals();
@@ -1600,17 +1713,25 @@
       showToast('저장된 포스트잇을 삭제했습니다.', '🗑️');
     }
 
-    // 8. 월간 달력 로직
+    // 8. 월간 달력 로직 (시작~종료 기간 일정 + 지정 색상 + 완료 상태)
     function getAllCalendarItemsForDate(dateStr) {
       const items = [];
       appState.events.forEach(ev => {
-        if (ev.date === dateStr) {
+        const { start, end } = normalizeEventDates(ev);
+        if (dateStr >= start && dateStr <= end) {
           items.push({
             id: ev.id,
             source: 'event',
             title: ev.title,
-            isDday: ev.isDday,
-            completed: ev.completed
+            startDate: start,
+            endDate: end,
+            isMultiDay: start !== end,
+            isStart: dateStr === start,
+            isEnd: dateStr === end,
+            color: ev.color || 'pink',
+            linkToGoal: Boolean(ev.linkToGoal),
+            isDday: Boolean(ev.isDday),
+            completed: Boolean(ev.completed)
           });
         }
       });
@@ -1620,8 +1741,13 @@
             id: msg.id,
             source: 'message',
             title: `[마감] ${msg.title}`,
+            startDate: dateStr,
+            endDate: dateStr,
+            isMultiDay: false,
+            color: 'purple',
+            linkToGoal: false,
             isDday: true,
-            completed: msg.completed
+            completed: Boolean(msg.completed)
           });
         }
       });
@@ -1651,17 +1777,31 @@
         if (dayOfWeek === 6) numColor = 'text-sky-500';
 
         const badgesHtml = dayItems.slice(0, 3).map(it => {
-          let badgeClass = 'bg-baby-100 text-baby-800 border-baby-200';
+          const colorTheme = EVENT_COLORS[it.color] || EVENT_COLORS.pink;
+          let badgeClass = colorTheme.badgeClass;
+
           if (it.source === 'message') {
             badgeClass = 'bg-purple-100 text-purple-800 border-purple-200';
           } else if (it.isDday) {
-            badgeClass = 'bg-baby-500 text-white border-baby-500 font-semibold';
+            badgeClass = colorTheme.ddayBadgeClass;
           }
+
           if (it.completed) {
             badgeClass += ' line-through opacity-50';
           }
-          return `<div class="text-[10px] sm:text-[11px] leading-tight px-1.5 py-0.5 rounded-md border truncate ${badgeClass}" title="${escapeHtml(it.title)}">
-            ${escapeHtml(it.title)}
+
+          let displayTitle = it.title;
+          if (it.isMultiDay) {
+            if (it.isStart) displayTitle = `▶ ${it.title}`;
+            else if (it.isEnd) displayTitle = `${it.title} ◀`;
+            else displayTitle = `↔ ${it.title}`;
+          }
+          if (it.completed) {
+            displayTitle = `✓ ${displayTitle}`;
+          }
+
+          return `<div class="text-[10px] sm:text-[11px] leading-tight px-1.5 py-0.5 rounded-md border truncate ${badgeClass}" title="${escapeHtml(it.title)}${it.isMultiDay ? ` (${it.startDate} ~ ${it.endDate})` : ''}">
+            ${escapeHtml(displayTitle)}
           </div>`;
         }).join('');
 
@@ -1710,13 +1850,55 @@
       renderCalendar();
     }
 
-    // 9. 날짜 클릭 모달
+    // 9. 날짜 클릭 모달 (색상 팔레트, 기간 선택, 완료 버튼, 업무목표 연동)
+    function renderEventColorPalette(selectedColor = 'pink') {
+      const paletteEl = document.getElementById('eventColorPalette');
+      const hiddenInput = document.getElementById('eventColorInput');
+      if (!paletteEl || !hiddenInput) return;
+
+      hiddenInput.value = selectedColor;
+      paletteEl.innerHTML = Object.entries(EVENT_COLORS).map(([key, info]) => {
+        const isSelected = key === selectedColor;
+        return `
+          <button type="button" onclick="selectEventColor('${key}')"
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
+              isSelected
+                ? 'bg-white border-2 border-baby-600 text-baby-800 shadow-2xs scale-105'
+                : 'bg-white/80 border-baby-200 text-gray-600 hover:bg-white'
+            }">
+            <span class="w-3 h-3 rounded-full ${info.dotClass} inline-block shrink-0"></span>
+            <span>${info.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectEventColor(colorKey) {
+      renderEventColorPalette(colorKey);
+    }
+
+    function syncEndDateMin() {
+      const startInput = document.getElementById('eventStartDateInput');
+      const endInput = document.getElementById('eventEndDateInput');
+      if (!startInput || !endInput) return;
+      endInput.min = startInput.value;
+      if (!endInput.value || endInput.value < startInput.value) {
+        endInput.value = startInput.value;
+      }
+    }
+
     function openDateModal(dateStr) {
       document.getElementById('selectedDateInput').value = dateStr;
       const [y, m, d] = dateStr.split('-');
       document.getElementById('dateModalTitle').textContent = `📅 ${y}년 ${Number(m)}월 ${Number(d)}일 일정`;
+
       document.getElementById('eventTitleInput').value = '';
+      document.getElementById('eventStartDateInput').value = dateStr;
+      document.getElementById('eventEndDateInput').value = dateStr;
+      document.getElementById('eventEndDateInput').min = dateStr;
+      document.getElementById('eventLinkGoalCheckbox').checked = false;
       document.getElementById('eventIsDdayCheckbox').checked = false;
+      renderEventColorPalette('pink');
 
       renderDateModalList(dateStr);
 
@@ -1730,35 +1912,62 @@
       const items = getAllCalendarItemsForDate(dateStr);
 
       if (items.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-center text-gray-400 py-4">등록된 일정이 없습니다. 아래에서 추가해 보세요!</p>`;
+        listEl.innerHTML = `<p class="text-xs text-center text-gray-400 py-4 bg-baby-50/40 rounded-2xl border border-dashed border-baby-200">등록된 일정이 없습니다. 아래에서 추가해 보세요!</p>`;
         return;
       }
 
       listEl.innerHTML = items.map(it => {
         const isMsg = it.source === 'message';
+        const colorTheme = EVENT_COLORS[it.color] || EVENT_COLORS.pink;
+        const periodText = it.isMultiDay
+          ? `${it.startDate.slice(5).replace('-', '/')} ~ ${it.endDate.slice(5).replace('-', '/')}`
+          : '';
+
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border ${
-            isMsg ? 'bg-purple-50 border-purple-200' : 'bg-baby-50 border-baby-200'
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border transition ${
+            it.completed
+              ? 'bg-gray-50 border-gray-200 opacity-75'
+              : (isMsg ? 'bg-purple-50 border-purple-200' : 'bg-white border-baby-200')
           }">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-xs px-2 py-0.5 rounded-full font-bold shrink-0 ${
-                isMsg ? 'bg-purple-200 text-purple-800' : (it.isDday ? 'bg-baby-500 text-white' : 'bg-baby-200 text-baby-800')
-              }">
-                ${isMsg ? '메시지 마감' : (it.isDday ? 'D-Day' : '일정')}
-              </span>
-              <span class="text-sm font-medium truncate ${it.completed ? 'line-through text-gray-400' : 'text-gray-800'}">
-                ${escapeHtml(it.title)}
-              </span>
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="w-3 h-3 rounded-full shrink-0 ${isMsg ? 'bg-purple-400' : colorTheme.dotClass}"></span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-semibold break-words ${it.completed ? 'line-through text-gray-400' : 'text-gray-800'}">
+                    ${escapeHtml(it.title)}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                  ${periodText ? `<span class="text-[10px] font-bold text-baby-600 bg-baby-50 px-1.5 py-0.2 rounded-md border border-baby-200">📆 ${periodText}</span>` : ''}
+                  ${it.linkToGoal ? `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-md border border-emerald-200">🎯 업무목표 연동</span>` : ''}
+                  ${it.isDday && !isMsg ? `<span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded-md border border-rose-200">🔥 D-Day</span>` : ''}
+                  ${isMsg ? `<span class="text-[10px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.2 rounded-md">💌 메시지 마감</span>` : ''}
+                </div>
+              </div>
             </div>
-            ${!isMsg ? `
-              <button onclick="deleteCalendarEvent('${it.id}', '${dateStr}')" class="text-xs text-rose-500 hover:underline shrink-0 font-bold">
-                삭제
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="toggleCalendarEventComplete('${it.source}', '${it.id}', '${dateStr}')"
+                class="text-xs font-bold px-2.5 py-1.5 rounded-xl border transition ${
+                  it.completed
+                    ? 'bg-emerald-500 text-white border-emerald-500'
+                    : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-300'
+                }">
+                ${it.completed ? '완료됨 ✓' : '완료'}
               </button>
-            ` : `
-              <button onclick="closeDateModal(); switchMainTab('messages');" class="text-xs text-purple-600 hover:underline shrink-0 font-bold">
-                보관함 이동
-              </button>
-            `}
+
+              ${!isMsg ? `
+                <button type="button" onclick="deleteCalendarEvent('${it.id}', '${dateStr}')"
+                  class="text-xs bg-white hover:bg-rose-50 text-rose-500 border border-rose-200 px-2 py-1.5 rounded-xl font-bold transition">
+                  삭제
+                </button>
+              ` : `
+                <button type="button" onclick="closeDateModal(); switchMainTab('messages');"
+                  class="text-xs bg-purple-100 hover:bg-purple-200 text-purple-700 px-2 py-1.5 rounded-xl font-bold transition">
+                  보관함
+                </button>
+              `}
+            </div>
           </div>
         `;
       }).join('');
@@ -1772,33 +1981,101 @@
 
     function saveCalendarEvent(e) {
       e.preventDefault();
-      const dateStr = document.getElementById('selectedDateInput').value;
+      const viewDateStr = document.getElementById('selectedDateInput').value;
       const title = document.getElementById('eventTitleInput').value.trim();
+      const startDate = document.getElementById('eventStartDateInput').value || viewDateStr;
+      let endDate = document.getElementById('eventEndDateInput').value || startDate;
+      if (endDate < startDate) endDate = startDate;
+
+      const color = document.getElementById('eventColorInput').value || 'pink';
+      const linkToGoal = document.getElementById('eventLinkGoalCheckbox').checked;
       const isDday = document.getElementById('eventIsDdayCheckbox').checked;
       if (!title) return;
 
+      const eventId = 'ev_' + Date.now();
+      let goalId = '';
+
+      if (linkToGoal) {
+        goalId = 'g_' + (Date.now() + 1);
+        const periodTag = startDate === endDate
+          ? ` (${startDate.slice(5).replace('-', '/')})`
+          : ` (${startDate.slice(5).replace('-', '/')}~${endDate.slice(5).replace('-', '/')})`;
+        appState.workGoals.push({
+          id: goalId,
+          text: `${title}${periodTag}`,
+          done: false,
+          linkedEventId: eventId
+        });
+      }
+
       appState.events.push({
-        id: 'ev_' + Date.now(),
-        date: dateStr,
+        id: eventId,
+        date: startDate,
+        startDate,
+        endDate,
         title,
+        color,
+        linkToGoal,
+        goalId,
         isDday,
         completed: false
       });
 
       document.getElementById('eventTitleInput').value = '';
       saveState();
-      renderDateModalList(dateStr);
+      renderDateModalList(viewDateStr);
       renderCalendar();
       renderDdayBoard();
-      showToast('달력에 일정이 등록되었습니다!', '📅');
+      renderWorkGoals();
+
+      showToast(
+        linkToGoal ? '달력 일정과 업무 목표에 함께 등록되었어요! 🎯' : '달력에 일정이 등록되었습니다! 📅',
+        '📅'
+      );
+    }
+
+    function toggleCalendarEventComplete(source, id, viewDateStr) {
+      if (source === 'event') {
+        const target = appState.events.find(ev => ev.id === id);
+        if (target) {
+          target.completed = !target.completed;
+          if (target.goalId) {
+            const linkedGoal = appState.workGoals.find(g => g.id === target.goalId);
+            if (linkedGoal) linkedGoal.done = target.completed;
+          }
+          showToast(target.completed ? '일정을 완료 처리했습니다! ✓' : '일정 완료를 해제했습니다.', '✨');
+        }
+      } else if (source === 'message') {
+        const target = appState.messages.find(m => m.id === id);
+        if (target) {
+          target.completed = !target.completed;
+          showToast(target.completed ? '메시지 마감 일정을 완료 처리했습니다! ✓' : '마감 일정 완료를 해제했습니다.', '✨');
+        }
+      }
+
+      saveState();
+      if (viewDateStr) renderDateModalList(viewDateStr);
+      renderCalendar();
+      renderDdayBoard();
+      renderWorkGoals();
+      renderMessages();
     }
 
     function deleteCalendarEvent(id, dateStr) {
+      const target = appState.events.find(ev => ev.id === id);
+      if (target && target.goalId) {
+        const linkedGoal = appState.workGoals.find(g => g.id === target.goalId);
+        if (linkedGoal) {
+          delete linkedGoal.linkedEventId;
+        }
+      }
       appState.events = appState.events.filter(ev => ev.id !== id);
       saveState();
       renderDateModalList(dateStr);
       renderCalendar();
       renderDdayBoard();
+      renderWorkGoals();
+      showToast('일정이 삭제되었습니다.', '🗑️');
     }
 
     // 10. 제출 기한 D-Day 보드
@@ -1817,13 +2094,15 @@
 
       appState.events.forEach(ev => {
         if (ev.isDday) {
+          const { start, end } = normalizeEventDates(ev);
           ddayItems.push({
             id: ev.id,
             source: 'event',
             sourceLabel: '달력 일정',
             title: ev.title,
-            date: ev.date,
-            completed: ev.completed
+            date: end,
+            periodLabel: formatEventPeriodShort(ev),
+            completed: Boolean(ev.completed)
           });
         }
       });
@@ -1836,7 +2115,8 @@
             sourceLabel: msg.type === 'received' ? '📥 받은메시지' : '📤 보낸메시지',
             title: msg.title,
             date: msg.deadline,
-            completed: msg.completed
+            periodLabel: msg.deadline.slice(5).replace('-', '/'),
+            completed: Boolean(msg.completed)
           });
         }
       });
@@ -1887,7 +2167,7 @@
                 ${badgeText}
               </span>
               <span class="text-[11px] text-baby-500 font-semibold">
-                ${item.sourceLabel} · ${item.date.slice(5).replace('-', '/')}
+                ${item.sourceLabel} · ${item.periodLabel}
               </span>
             </div>
             <label class="flex items-start gap-2 cursor-pointer">
@@ -1904,22 +2184,13 @@
     }
 
     function toggleDdayComplete(source, id) {
-      if (source === 'event') {
-        const target = appState.events.find(e => e.id === id);
-        if (target) target.completed = !target.completed;
-      } else if (source === 'message') {
-        const target = appState.messages.find(m => m.id === id);
-        if (target) target.completed = !target.completed;
-      }
-      saveState();
-      renderDdayBoard();
-      renderCalendar();
-      renderMessages();
+      toggleCalendarEventComplete(source, id, null);
     }
 
     function openQuickDdayModal() {
       document.getElementById('quickDdayTitle').value = '';
       document.getElementById('quickDdayDate').value = getTodayStr();
+      document.getElementById('quickDdayLinkGoalCheckbox').checked = false;
       const modal = document.getElementById('quickDdayModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1935,12 +2206,31 @@
       e.preventDefault();
       const title = document.getElementById('quickDdayTitle').value.trim();
       const date = document.getElementById('quickDdayDate').value;
+      const linkToGoal = document.getElementById('quickDdayLinkGoalCheckbox').checked;
       if (!title || !date) return;
 
+      const eventId = 'ev_' + Date.now();
+      let goalId = '';
+
+      if (linkToGoal) {
+        goalId = 'g_' + (Date.now() + 1);
+        appState.workGoals.push({
+          id: goalId,
+          text: `${title} (${date.slice(5).replace('-', '/')})`,
+          done: false,
+          linkedEventId: eventId
+        });
+      }
+
       appState.events.push({
-        id: 'ev_' + Date.now(),
+        id: eventId,
         date,
+        startDate: date,
+        endDate: date,
         title,
+        color: 'rose',
+        linkToGoal,
+        goalId,
         isDday: true,
         completed: false
       });
@@ -1949,10 +2239,11 @@
       closeQuickDdayModal();
       renderCalendar();
       renderDdayBoard();
+      renderWorkGoals();
       showToast('D-Day 및 달력에 등록되었습니다! 🔥', '🔥');
     }
 
-    // 11. 메인 탭 전환 (정확히 3개 탭: 'diary' / 'messages' / 'notepad')
+    // 11. 메인 탭 전환
     function switchMainTab(tabName) {
       const views = {
         diary: document.getElementById('viewDiary'),
@@ -2239,7 +2530,7 @@
       }
     });
 
-    // 13. 📝 메모장 (TXT 다운로드 & 업로드 & 자동 저장)
+    // 13. 📝 메모장
     function renderNotepadList() {
       const items = appState.notepadItems || [];
       document.getElementById('notepadCountBadge').textContent = items.length;
@@ -2458,7 +2749,6 @@
       return JSON.parse(JSON.stringify(stateObj));
     }
 
-    // 30분 간격 자동 스냅샷 (의미 있는 데이터가 있고, 직전 스냅샷과 내용이 달라졌을 때만)
     function maybeCreateAutoSnapshot() {
       if (!hasMeaningfulData(appState)) return;
       const now = Date.now();
@@ -2509,7 +2799,6 @@
       showToast('선택한 스냅샷을 삭제했습니다.', '🗑️');
     }
 
-    // 일자별 대표 백업 (최근 7일 보관, 빈 상태 덮어쓰기 차단)
     function updateDailyBackup(showFeedback = false) {
       if (!hasMeaningfulData(appState)) {
         if (showFeedback) {
@@ -2547,7 +2836,6 @@
       showToast(`${dateKey} 일자별 백업을 삭제했습니다.`, '🗑️');
     }
 
-    // 상단 [💾 저장·백업] 버튼: 로컬 저장 + 수동 스냅샷 + 오늘 일자별 백업 + 서버 안전 업로드
     function manualSaveAndBackup() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -2571,7 +2859,6 @@
       }
     }
 
-    // 백업 복원 확인 모달
     function promptRestoreBackup(type, keyOrId) {
       const modal = document.getElementById('confirmRestoreModal');
       const descEl = document.getElementById('confirmRestoreDesc');
@@ -2627,7 +2914,6 @@
       modal.classList.remove('flex');
     }
 
-    // 기기 역할 (메인 노트북 vs 읽기 전용 집/아이패드)
     function loadDeviceRole() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('view') === '1') {
@@ -2675,7 +2961,6 @@
       copyTextToClipboard(url, '읽기 전용 주소(?view=1)가 클립보드에 복사되었어요! 👀');
     }
 
-    // 설정 모달 내부 UI 렌더링
     function renderSettingsView() {
       const urlInput = document.getElementById('settingsFirebaseUrl');
       const roomInput = document.getElementById('settingsFirebaseRoom');
@@ -2688,7 +2973,6 @@
       const todayLabel = document.getElementById('todayDailyBtnLabel');
       if (todayLabel) todayLabel.textContent = getTodayStr();
 
-      // 기기 역할 버튼 스타일
       const masterBtn = document.getElementById('roleBtnMaster');
       const viewerBtn = document.getElementById('roleBtnViewer');
       if (masterBtn && viewerBtn) {
@@ -2701,7 +2985,6 @@
         }
       }
 
-      // 스냅샷 목록 렌더링
       document.getElementById('snapshotListCountBadge').textContent = `${snapshots.length} / ${MAX_SNAPSHOTS}`;
       const snapContainer = document.getElementById('snapshotListContainer');
       if (snapshots.length === 0) {
@@ -2735,7 +3018,6 @@
         `).join('');
       }
 
-      // 일자별 백업 목록 렌더링
       const dailyKeys = Object.keys(dailyBackups).sort((a, b) => b.localeCompare(a));
       document.getElementById('dailyBackupCountBadge').textContent = `${dailyKeys.length} / ${MAX_DAILY_BACKUPS}일`;
       const dailyContainer = document.getElementById('dailyBackupListContainer');
@@ -2930,7 +3212,6 @@
         const remoteHasData = hasMeaningfulData(remoteData);
         const localHasData = hasMeaningfulData(appState);
 
-        // 서버 데이터가 비어 있는데 로컬에 데이터가 있다면 절대 덮어쓰지 않음
         if (!remoteHasData && localHasData) {
           if (deviceRole === 'master') {
             await pushStateToFirebase(false);
@@ -2940,7 +3221,6 @@
 
         if (isInitial || isForced) {
           if (remoteHasData) {
-            // 메인(노트북) 모드에서는 로컬 데이터가 서버보다 최신일 경우 로컬을 보존
             if (!isForced && deviceRole === 'master' && localHasData && (appState.lastUpdated || 0) > (remoteData.lastUpdated || 0)) {
               await pushStateToFirebase(false);
               updateSaveIndicators('노트북 최신본 유지 및 서버 반영 ✓');
@@ -2969,7 +3249,6 @@
           return;
         }
 
-        // 백그라운드 폴링: 읽기 전용(viewer) 모드거나 로컬이 비어 있을 때만 서버 최신본 반영
         if (remoteData.lastUpdated && remoteData.lastUpdated > (appState.lastUpdated || 0)) {
           if (deviceRole === 'viewer' || !localHasData) {
             isApplyingRemoteUpdate = true;
