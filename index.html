@@ -2225,7 +2225,7 @@
             source: 'event',
             sourceLabel: '달력 일정',
             title: ev.title,
-            date: ev.endDate,
+            date: ev.startDate,
             startDate: ev.startDate,
             endDate: ev.endDate,
             completed: ev.completed
@@ -2275,7 +2275,7 @@
           badgeText = `D+${Math.abs(diff)} 지남`;
           badgeStyle = 'bg-gray-700 text-white';
         } else if (diff === 0) {
-          badgeText = '오늘 마감!';
+          badgeText = item.startDate !== item.endDate ? 'D-Day (진행중!)' : 'D-Day (오늘!)';
           badgeStyle = 'bg-baby-600 text-white animate-pulse';
         } else if (diff <= 3) {
           badgeText = `D-${diff}`;
